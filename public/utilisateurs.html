@@ -1,0 +1,315 @@
+    <style>
+      :root {
+        --primary: #f59e42;
+        --secondary: #2563eb;
+        --sidebar-bg: #18181b;
+        --sidebar-hover: #23232a;
+        --header-bg: #fff;
+        --header-text: #18181b;
+      }
+      .bg-primary { background-color: var(--primary) !important; }
+      .text-primary { color: var(--primary) !important; }
+      .bg-secondary { background-color: var(--secondary) !important; }
+      .text-secondary { color: var(--secondary) !important; }
+      .sidebar { transition: all 0.3s ease; background: var(--sidebar-bg) !important; box-shadow: 2px 0 8px 0 rgba(0,0,0,0.04); border-radius: 0 1rem 1rem 0; }
+      .sidebar.collapsed { width: 80px; }
+      .sidebar.collapsed .sidebar-text { display: none; }
+      .sidebar.collapsed .sidebar-icon { margin-right: 0; }
+      .main-content { transition: all 0.3s ease; }
+      .main-content.expanded { margin-left: 80px; }
+      .sidebar a.bg-primary { background: var(--primary) !important; color: #fff !important; }
+      .sidebar a.bg-primary:hover { background: var(--secondary) !important; color: #fff !important; }
+      .sidebar a, .sidebar button { border-radius: 0.5rem; transition: background 0.2s, color 0.2s; }
+      .sidebar a:hover, .sidebar button:hover { background: var(--sidebar-hover) !important; color: var(--primary) !important; }
+      .sidebar .sidebar-icon { font-size: 1.2rem; }
+      .sidebar .sidebar-text { font-size: 1rem; }
+      .sidebar .active { background: var(--primary) !important; color: #fff !important; }
+      .sidebar .sidebar-section { margin-bottom: 1.5rem; border-bottom: 1px solid #23232a; padding-bottom: 1rem; }
+    </style>
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <style>
+      :root {
+        --primary: #f59e42;
+        --secondary: #2563eb;
+      }
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utilisateurs - RPJtechelectro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>.sidebar { transition: all 0.3s ease; } .sidebar.collapsed { width: 80px; } .sidebar.collapsed .sidebar-text { display: none; } .sidebar.collapsed .sidebar-icon { margin-right: 0; } .main-content { transition: all 0.3s ease; } .main-content.expanded { margin-left: 80px; }</style>
+</head>
+<body class="bg-gray-100">
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar fixed top-0 left-0 h-full bg-dark text-white w-64 z-50">
+        <div class="p-4 flex items-center justify-between border-b border-gray-700">
+            <a href="dashboard.html" class="text-2xl font-bold text-primary">RPJ<span class="text-secondary">Admin</span></a>
+            <button id="toggle-sidebar" class="text-gray-400 hover:text-white"><i class="fas fa-bars"></i></button>
+        </div>
+        <nav class="p-4">
+            <ul class="space-y-2">
+                <li><a href="dashboard.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700"><i class="fas fa-tachometer-alt sidebar-icon mr-3"></i><span class="sidebar-text">Tableau de bord</span></a></li>
+                <li><a href="produits.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700"><i class="fas fa-boxes sidebar-icon mr-3"></i><span class="sidebar-text">Produits</span></a></li>
+                <li><a href="categories.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700"><i class="fas fa-tags sidebar-icon mr-3"></i><span class="sidebar-text">Catégories</span></a></li>
+                <li><a href="commandes.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700"><i class="fas fa-shopping-cart sidebar-icon mr-3"></i><span class="sidebar-text">Commandes</span></a></li>
+                <li><a href="revenus.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700"><i class="fas fa-money-bill-wave sidebar-icon mr-3"></i><span class="sidebar-text">Revenus</span></a></li>
+                <li><a href="utilisateurs.html" class="flex items-center p-2 rounded-lg bg-primary text-white"><i class="fas fa-users sidebar-icon mr-3"></i><span class="sidebar-text">Utilisateurs</span></a></li>
+                <li><a href="settings.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700"><i class="fas fa-cog sidebar-icon mr-3"></i><span class="sidebar-text">Paramètres</span></a></li>
+            </ul>
+        </nav>
+        <div class="absolute bottom-0 w-full p-4 border-t border-gray-700">
+            <button onclick="logout()" class="flex items-center p-2 rounded-lg hover:bg-gray-700 w-full"><i class="fas fa-sign-out-alt sidebar-icon mr-3"></i><span class="sidebar-text">Déconnexion</span></button>
+        </div>
+    </div>
+    <!-- Main Content -->
+    <div id="main-content" class="main-content ml-64 min-h-screen">
+        <header class="bg-white shadow-sm py-4 px-6 flex justify-between items-center sticky top-0 z-40">
+            <h1 class="text-2xl font-bold text-gray-800">Utilisateurs</h1>
+        </header>
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">Liste des Utilisateurs</h2>
+                <button id="add-user-btn" class="bg-primary hover:bg-secondary text-white font-bold py-2 px-4 rounded-lg flex items-center">
+                    <i class="fas fa-plus mr-2"></i> Ajouter un utilisateur
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rôle</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body" class="bg-white divide-y divide-gray-200">
+                        <tr>
+                            <td colspan="4" class="px-6 py-4 text-center text-gray-500">
+                                Aucun utilisateur trouvé. Cliquez sur "Ajouter un utilisateur" pour commencer.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- Modals pour ajout/édition/suppression -->
+        <div id="user-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-md max-h-screen overflow-y-auto">
+                <div class="flex justify-between items-center border-b p-4">
+                    <h3 id="user-modal-title" class="text-xl font-bold">Ajouter un utilisateur</h3>
+                    <button id="close-user-modal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="user-form" class="p-6">
+                    <input type="hidden" id="user-id">
+                    <div class="mb-4">
+                        <label for="user-name" class="block text-sm font-medium mb-2 text-gray-700">Nom *</label>
+                        <input type="text" id="user-name" required class="w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div class="mb-4">
+                        <label for="user-email" class="block text-sm font-medium mb-2 text-gray-700">Email *</label>
+                        <input type="email" id="user-email" required class="w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div class="mb-4">
+                        <label for="user-role" class="block text-sm font-medium mb-2 text-gray-700">Rôle *</label>
+                        <select id="user-role" required class="w-full p-3 border border-gray-300 rounded-lg">
+                            <option value="admin">Admin</option>
+                            <option value="user">Utilisateur</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end space-x-4 mt-6">
+                        <button type="button" id="cancel-user" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Annuler</button>
+                        <button type="submit" id="save-user" class="px-4 py-2 bg-primary hover:bg-secondary text-white rounded-lg flex items-center">
+                            <span id="save-user-text">Enregistrer</span>
+                            <div id="save-user-spinner" class="loader hidden ml-2"></div>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div id="delete-user-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">Confirmer la suppression</h3>
+                    <button id="close-delete-user-modal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <p class="mb-6">Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.</p>
+                <div class="flex justify-end space-x-4">
+                    <button id="cancel-delete-user" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Annuler</button>
+                    <button id="confirm-delete-user" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg flex items-center">
+                        <span id="confirm-delete-user-text">Supprimer</span>
+                        <div id="delete-user-spinner" class="loader hidden ml-2"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Fin modals -->
+    </div>
+    </div>
+    <script>document.getElementById('toggle-sidebar').addEventListener('click', function() {const sidebar = document.getElementById('sidebar');const mainContent = document.getElementById('main-content');sidebar.classList.toggle('collapsed');mainContent.classList.toggle('expanded');});function logout() { window.location.href = 'auth.html'; }</script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script type="module">
+    // Fonction pour récupérer la configuration et initialiser Firebase
+    // Configuration Firebase
+    const firebaseConfig = {
+        apiKey: "AIzaSyDoqUYqBgsdcJ79sr0bUlu2uKr7jnrSm8M",
+        authDomain: "rpjr-c20fc.firebaseapp.com",
+        projectId: "rpjr-c20fc",
+        storageBucket: "rpjr-c20fc.appspot.com",
+        messagingSenderId: "888201883329",
+        appId: "1:888201883329:web:88bd104a15cc4575db2e40",
+        measurementId: "G-ZQZQQBGHN4"
+    };
+    
+    // Initialiser Firebase
+    firebase.initializeApp(firebaseConfig);
+
+    // Fonction principale de l\'application
+    function setupApplication() {
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        let currentUser = null;
+        let users = [];
+
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                currentUser = user;
+                loadUsers();
+            } else {
+                window.location.href = 'auth.html';
+            }
+        });
+
+        document.getElementById('add-user-btn').addEventListener('click', openAddUserModal);
+        document.getElementById('close-user-modal').addEventListener('click', closeUserModal);
+        document.getElementById('cancel-user').addEventListener('click', closeUserModal);
+        document.getElementById('user-form').addEventListener('submit', saveUser);
+        document.getElementById('close-delete-user-modal').addEventListener('click', closeDeleteUserModal);
+        document.getElementById('cancel-delete-user').addEventListener('click', closeDeleteUserModal);
+        document.getElementById('confirm-delete-user').addEventListener('click', confirmDeleteUser);
+
+        function loadUsers() {
+            db.collection('users').orderBy('firstName').onSnapshot(snapshot => {
+                users = [];
+                snapshot.forEach(doc => {
+                    const user = doc.data();
+                    user.id = doc.id;
+                    users.push(user);
+                });
+                renderUsersTable();
+            }, error => {
+                renderUsersTable(true);
+            });
+        }
+
+        function renderUsersTable(error) {
+            const tableBody = document.getElementById('users-table-body');
+            if (error) {
+                tableBody.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-center text-red-500">Erreur de chargement.</td></tr>`;
+                return;
+            }
+            if (users.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-center text-gray-500">Aucun utilisateur trouvé. Cliquez sur "Ajouter un utilisateur" pour commencer.</td></tr>`;
+                return;
+            }
+            tableBody.innerHTML = '';
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">${user.firstName || ''} ${user.lastName || ''}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${user.email || ''}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${user.role || 'Utilisateur'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button class="text-primary hover:text-secondary mr-3 edit-user" data-id="${user.id}"><i class="fas fa-edit"></i></button>
+                        <button class="text-red-500 hover:text-red-700 delete-user" data-id="${user.id}"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            document.querySelectorAll('.edit-user').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    openEditUserModal(this.getAttribute('data-id'));
+                });
+            });
+            document.querySelectorAll('.delete-user').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    openDeleteUserModal(this.getAttribute('data-id'));
+                });
+            });
+        }
+
+        function openAddUserModal() {
+            document.getElementById('user-modal-title').textContent = 'Ajouter un utilisateur';
+            document.getElementById('user-form').reset();
+            document.getElementById('user-id').value = '';
+            document.getElementById('user-modal').classList.remove('hidden');
+        }
+        function openEditUserModal(id) {
+            const user = users.find(u => u.id === id);
+            if (!user) return;
+            document.getElementById('user-modal-title').textContent = 'Modifier l\'utilisateur';
+            document.getElementById('user-id').value = user.id;
+            document.getElementById('user-name').value = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+            document.getElementById('user-email').value = user.email || '';
+            document.getElementById('user-role').value = user.role || 'user';
+            document.getElementById('user-modal').classList.remove('hidden');
+        }
+        function closeUserModal() {
+            document.getElementById('user-modal').classList.add('hidden');
+        }
+        function openDeleteUserModal(id) {
+            document.getElementById('delete-user-modal').classList.remove('hidden');
+            document.getElementById('confirm-delete-user').setAttribute('data-id', id);
+        }
+        function closeDeleteUserModal() {
+            document.getElementById('delete-user-modal').classList.add('hidden');
+            document.getElementById('confirm-delete-user').removeAttribute('data-id');
+        }
+        function saveUser(e) {
+            e.preventDefault();
+            const id = document.getElementById('user-id').value;
+            const name = document.getElementById('user-name').value.trim();
+            const email = document.getElementById('user-email').value.trim();
+            const role = document.getElementById('user-role').value;
+            const [firstName, ...lastNameArr] = name.split(' ');
+            const lastName = lastNameArr.join(' ');
+            document.getElementById('save-user-spinner').classList.remove('hidden');
+            const data = { firstName, lastName, email, role };
+            if (id) {
+                db.collection('users').doc(id).update(data).then(() => {
+                    closeUserModal();
+                    document.getElementById('save-user-spinner').classList.add('hidden');
+                });
+            } else {
+                db.collection('users').add(data).then(() => {
+                    closeUserModal();
+                    document.getElementById('save-user-spinner').classList.add('hidden');
+                });
+            }
+        }
+        function confirmDeleteUser() {
+            const id = document.getElementById('confirm-delete-user').getAttribute('data-id');
+            if (!id) return;
+            document.getElementById('delete-user-spinner').classList.remove('hidden');
+            db.collection('users').doc(id).delete().then(() => {
+                closeDeleteUserModal();
+                document.getElementById('delete-user-spinner').classList.add('hidden');
+            });
+        }
+    }
+
+    // Lancer l\'initialisation au chargement du DOM
+    document.addEventListener('DOMContentLoaded', initializeFirebase);
+    </script>
+</body>
+</html>

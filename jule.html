@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Télévisions - RPJ Marketplace</title>
+  <base target="_self" />
+  <link rel="icon"
+    href="https://proto.gr/sites/www.proto.gr/files/styles/colorbox/public/images/fruits/orange_1.png?itok=oL2ZmcbI"
+    type="image/x-icon" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@preline/preline@2.0.0/dist/preline.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FF9900",
+            secondary: "#F68B1E",
+            dark: "#1A1A1A",
+            light: "#F5F5F5",
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .filter-section {
+      transition: all 0.3s ease;
+    }
+
+    .filter-header {
+      cursor: pointer;
+    }
+
+    .price-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: #ddd;
+      outline: none;
+    }
+
+    .price-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ff9900;
+      cursor: pointer;
+    }
+
+    .price-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ff9900;
+      cursor: pointer;
+    }
+
+    /* Notification style */
+    .notification {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #4CAF50;
+      color: white;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      transform: translateX(150%);
+      transition: transform 0.3s ease-in-out;
+      max-width: 90%;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification-error {
+      background-color: #f44336;
+    }
+
+    .notification-icon {
+      margin-right: 10px;
+      font-size: 20px;
+    }
+
+    .notification-close {
+      margin-left: 15px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      .notification {
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: calc(100% - 20px);
+        transform: translateY(150%);
+      }
+
+      .notification.show {
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+  <!-- Top Banner -->
+  <div class="bg-primary text-white text-sm py-1 px-4 text-center">
+    Livraison gratuite pour les commandes supérieures à 50 000 FCFA
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white dark:bg-dark shadow-sm">
+    <div class="container mx-auto px-4">
+      <!-- Top Header -->
+      <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-700">
+        <!-- Logo -->
+        <div class="flex items-center">
+          <a href="index.html" class="text-2xl font-bold text-primary">R<span class="text-secondary">PJ</span></a>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="hidden md:flex flex-1 mx-8">
+          <div class="relative w-full">
+            <input id="search-input" type="text" placeholder="Rechercher des produits, marques et catégories..."
+              class="w-full py-2 px-4 border border-gray-300 dark:border-gray-600 rounded-l-full focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-800" />
+            <button id="search-button"
+              class="absolute right-0 top-0 h-full px-6 bg-primary text-white rounded-r-full hover:bg-secondary">
+              <i class="fas fa-search"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- User Actions -->
+        <div class="flex items-center space-x-4">
+          <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
+            <i class="fas fa-moon dark:hidden"></i>
+            <i class="fas fa-sun hidden dark:inline"></i>
+          </button>
+          <a href="compte.html" class="flex flex-col items-center text-xs">
+            <i class="fas fa-user text-xl"></i>
+            <span>Compte</span>
+          </a>
+          <a href="panier.html" class="flex flex-col items-center text-xs relative">
+            <i class="fas fa-shopping-cart text-xl"></i>
+            <span>Panier</span>
+            <span id="cart-count"
+              class="absolute -top-2 -right-2 bg-primary text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Categories & Navigation -->
+      <nav class="py-3 flex items-center justify-between">
+        <!-- All Categories -->
+        <div class="relative group">
+          <button class="flex items-center bg-primary text-white px-4 py-2 rounded-md">
+            <i class="fas fa-bars mr-2"></i>
+            <span>Toutes les catégories</span>
+          </button>
+          <!-- Mega Menu -->
+          <div
+            class="absolute left-0 mt-2 w-64 bg-white dark:bg-gray-800 shadow-lg rounded-md p-4 hidden group-hover:block z-50">
+            <ul class="space-y-2">
+              <li>
+                <a href="#" class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
+                  <i class="fas fa-mobile-alt mr-3 text-primary"></i>
+                  Appareils mobiles
+                </a>
+              </li>
+              <li>
+                <a href="#" class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
+                  <i class="fa-solid fa-laptop mr-3 text-primary"></i>
+                  Informatique
+                </a>
+              </li>
+              <li>
+                <a href="tv.html" class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
+                  <i class="fa-solid fa-tv mr-3 text-primary"></i> TV
+                </a>
+              </li>
+              <li>
+                <a href="#" class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
+                  <i class="fa-solid fa-plug-circle-plus mr-3 text-primary"></i>
+                  Électroménager
+                </a>
+              </li>
+              <li>
+                <a href="#" class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
+                  <i class="fas fa-gamepad mr-3 text-primary"></i> Jeux vidéo
+                </a>
+              </li>
+              <li>
+                <a href="#" class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
+                  <i class="fa-solid fa-fire-burner mr-3 text-primary"></i>
+                  Électroménager
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Main Nav -->
+        <div class="hidden md:flex space-x-6">
+          <a href="index.html" class="font-medium hover:text-primary">Accueil</a>
+          <a href="#" class="font-medium hover:text-primary">Ventes Flash</a>
+          <a href="#" class="font-medium hover:text-primary">Nouveautés</a>
+          <a href="#" class="font-medium hover:text-primary">Aide</a>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-button" class="md:hidden p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700">
+          <i class="fas fa-bars text-xl"></i>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu"
+      class="hidden md:hidden bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+      <div class="container mx-auto px-4 py-3">
+        <div class="mb-4">
+          <input type="text" placeholder="Rechercher..."
+            class="w-full py-2 px-4 border border-gray-300 dark:border-gray-600 rounded-full focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700" />
+        </div>
+        <ul class="space-y-3">
+          <li><a href="index.html" class="block py-2 font-medium">Accueil</a></li>
+          <li><a href="#" class="block py-2 font-medium">Ventes Flash</a></li>
+          <li><a href="#" class="block py-2 font-medium">Nouveautés</a></li>
+          <li><a href="tv.html" class="block py-2 font-medium">TV</a></li>
+          <li><a href="#" class="block py-2 font-medium">Mon Compte</a></li>
+          <li><a href="#" class="block py-2 font-medium">Aide</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 py-6">
+    <!-- Breadcrumb -->
+    <nav class="flex mb-6" aria-label="Breadcrumb">
+      <ol class="inline-flex items-center space-x-1 md:space-x-3">
+        <li class="inline-flex items-center">
+          <a href="index.html"
+            class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-primary dark:text-gray-400 dark:hover:text-white">
+            <i class="fas fa-home mr-2"></i>
+            Accueil
+          </a>
+        </li>
+        <li aria-current="page">
+          <div class="flex items-center">
+            <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+            <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">Télévisions</span>
+          </div>
+        </li>
+      </ol>
+    </nav>
+
+    <div class="flex flex-col md:flex-row gap-6">
+      <!-- Filters Sidebar - Hidden on mobile -->
+      <aside
+        class="hidden md:block md:w-1/4 lg:w-1/5 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 h-fit sticky top-24">
+        <h2 class="text-lg font-bold mb-4">Filtrer les résultats</h2>
+
+        <!-- Price Filter -->
+        <div class="filter-section mb-6">
+          <div class="filter-header flex justify-between items-center mb-3" tabindex="0" role="button"
+            aria-expanded="true" aria-controls="priceFilter">
+            <h3 class="font-medium">Prix (FCFA)</h3>
+            <i class="fas fa-chevron-down text-xs"></i>
+          </div>
+          <div class="filter-content" id="priceFilter">
+            <div class="mb-2 flex justify-between">
+              <span id="min-price-value">50 000</span>
+              <span id="max-price-value">2 000 000</span>
+            </div>
+            <input type="range" min="50000" max="2000000" value="50000" class="price-slider mb-2" id="price-min" />
+            <input type="range" min="50000" max="2000000" value="2000000" class="price-slider" id="price-max" />
+          </div>
+        </div>
+
+        <!-- Brand Filter -->
+        <div class="filter-section mb-6">
+          <div class="filter-header flex justify-between items-center mb-3" tabindex="0" role="button"
+            aria-expanded="true" aria-controls="brandFilter">
+            <h3 class="font-medium">Marque</h3>
+            <i class="fas fa-chevron-down text-xs"></i>
+          </div>
+          <div class="filter-content" id="brandFilter">
+            <div class="space-y-2">
+              <div class="flex items-center">
+                <input id="samsung" type="checkbox"
+                  class="w-4 h-4 text-primary rounded focus:ring-primary dark:focus:ring-primary dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                <label for="samsung" class="ml-2 text-sm font-medium">Samsung</label>
+              </div>
+              <div class="flex items-center">
+                <input id="lg" type="checkbox"
+                  class="w-4 h-4 text-primary rounded focus:ring-primary dark:focus:ring-primary dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                <label for="lg" class="ml-2 text-sm font-medium">LG</label>
+              </div>
+              <div class="flex items-center">
+                <input id="sony" type="checkbox"
+                  class="w-4 h-4 text-primary rounded focus:ring-primary dark:focus:ring-primary dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                <label for="sony" class="ml-2 text-sm font-medium">Sony</label>
+              </div>
+              <div class="flex items-center">
+                <input id="xiaomi" type="checkbox"
+                  class="w-4 h-4 text-primary rounded focus:ring-primary dark:focus:ring-primary dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                <label for="xiaomi" class="ml-2 text-sm font-medium">Xiaomi</label>
+              </div>
+              <div class="flex items-center">
+                <input id="tcl" type="checkbox"
+                  class="w-4 h-4 text-primary rounded focus:ring-primary dark:focus:ring-primary dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                <label for="tcl" class="ml-2 text-sm font-medium">TCL</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="w-full bg-primary text-white py-2 rounded-md hover:bg-secondary" id="apply-filters">
+          Appliquer les filtres
+        </button>
+        <button
+          class="w-full mt-2 text-primary py-2 rounded-md border border-primary hover:bg-gray-100 dark:hover:bg-gray-700"
+          id="reset-filters">
+          Réinitialiser
+        </button>
+      </aside>
+
+      <!-- Mobile Filters Button -->
+      <button id="mobile-filters-button"
+        class="md:hidden bg-primary text-white px-4 py-2 rounded-md mb-4 flex items-center justify-center">
+        <i class="fas fa-filter mr-2"></i> Filtres
+      </button>
+
+      <!-- Main Content -->
+      <div class="md:w-3/4 lg:w-4/5 w-full">
+        <!-- Page Header -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6">
+          <h1 class="text-2xl font-bold mb-2">Télévisions</h1>
+          <p class="text-gray-600 dark:text-gray-300">
+            Trouvez la télévision parfaite pour votre maison parmi notre
+            large sélection de marques et modèles.
+          </p>
+        </div>
+
+        <!-- Sorting Options -->
+        <div
+          class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 mb-6 flex flex-col sm:flex-row justify-between items-center">
+          <p class="text-sm mb-2 sm:mb-0">1-12 sur <span id="total-products">0</span> résultats</p>
+          <div class="flex items-center">
+            <span class="mr-2 text-sm">Trier par :</span>
+            <select id="sort-select"
+              class="border border-gray-300 dark:border-gray-600 rounded-md px-3 py-1 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary">
+              <option value="relevance">Pertinence</option>
+              <option value="price_asc">Prix (croissant)</option>
+              <option value="price_desc">Prix (décroissant)</option>
+              <option value="newest">Nouveautés</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8" id="products-grid">
+          <!-- Les produits seront chargés dynamiquement ici -->
+          <div class="col-span-3 text-center py-12">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav class="flex items-center justify-between border-t border-gray-200 dark:border-gray-700 px-4 py-6">
+          <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+            <div>
+              <p class="text-sm text-gray-700 dark:text-gray-300">
+                Affichage de <span class="font-medium">1</span> à
+                <span class="font-medium">6</span> sur
+                <span class="font-medium" id="pagination-total">0</span> résultats
+              </p>
+            </div>
+            <div>
+              <ul class="inline-flex -space-x-px">
+                <li>
+                  <a href="#"
+                    class="px-3 py-2 ml-0 leading-tight text-gray-500 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">Précédent</a>
+                </li>
+                <li>
+                  <a href="#"
+                    class="px-3 py-2 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">1</a>
+                </li>
+                <li>
+                  <a href="#"
+                    class="px-3 py-2 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">2</a>
+                </li>
+                <li>
+                  <a href="#" aria-current="page"
+                    class="px-3 py-2 text-primary border border-primary bg-blue-50 hover:bg-blue-100 hover:text-primary dark:border-gray-700 dark:bg-gray-700 dark:text-white">3</a>
+                </li>
+                <li>
+                  <a href="#"
+                    class="px-3 py-2 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">4</a>
+                </li>
+                <li>
+                  <a href="#"
+                    class="px-3 py-2 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">5</a>
+                </li>
+                <li>
+                  <a href="#"
+                    class="px-3 py-2 leading-tight text-gray-500 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">Suivant</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-gray-300 pt-12 pb-6">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+        <!-- About -->
+        <div>
+          <h3 class="text-white text-lg font-bold mb-4">RPJ</h3>
+          <p class="mb-4">La première marketplace panafricaine connectant les acheteurs et les vendeurs à travers le
+            continent.</p>
+          <div class="flex space-x-4">
+            <a href="#" class="w-8 h-8 rounded-full bg-gray-700 hover:bg-primary flex items-center justify-center">
+              <i class="fab fa-facebook-f"></i>
+            </a>
+            <a href="#" class="w-8 h-8 rounded-full bg-gray-700 hover:bg-primary flex items-center justify-center">
+              <i class="fab fa-twitter"></i>
+            </a>
+            <a href="#" class="w-8 h-8 rounded-full bg-gray-700 hover:bg-primary flex items-center justify-center">
+              <i class="fab fa-instagram"></i>
+            </a>
+            <a href="#" class="w-8 h-8 rounded-full bg-gray-700 hover:bg-primary flex items-center justify-center">
+              <i class="fab fa-youtube"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h3 class="text-white text-lg font-bold mb-4">Liens Rapides</h3>
+          <ul class="space-y-2">
+            <li><a href="index.html" class="hover:text-white">Accueil</a></li>
+            <li><a href="#" class="hover:text-white">À propos de nous</a></li>
+            <li><a href="tv.html" class="hover:text-white">TV</a></li>
+            <li><a href="#" class="hover:text-white">Blog</a></li>
+            <li><a href="#" class="hover:text-white">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Customer Service -->
+        <div>
+          <h3 class="text-white text-lg font-bold mb-4">Service Client</h3>
+          <ul class="space-y-2">
+            <li><a href="#" class="hover:text-white">Centre d'aide</a></li>
+            <li><a href="#" class="hover:text-white">Comment acheter</a></li>
+            <li><a href="#" class="hover:text-white">Retours & Remboursements</a></li>
+            <li><a href="#" class="hover:text-white">Livraison & Expédition</a></li>
+            <li><a href="#" class="hover:text-white">Politique de confidentialité</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact -->
+        <div>
+          <h3 class="text-white text-lg font-bold mb-4">Contactez-nous</h3>
+          <address class="not-italic">
+            <p class="mb-2"><i class="fas fa-map-marker-alt mr-2"></i> Abidjan, Plateau, Côte d'Ivoire</p>
+            <p class="mb-2"><i class="fas fa-phone-alt mr-2"></i> +225 01 23 45 67 89</p>
+            <p class="mb-2"><i class="fas fa-envelope mr-2"></i> contact@rpj.ci</p>
+          </address>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-700 pt-6 flex flex-col md:flex-row justify-between items-center">
+        <p>© 2023 RPJ. Tous droits réservés.</p>
+        <div class="flex space-x-6 mt-4 md:mt-0">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/MasterCard_Logo.svg/2560px-MasterCard_Logo.svg.png"
+            alt="Mastercard" class="h-8" />
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png"
+            alt="Visa" class="h-8" />
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/PayPal_Logo_Icon_2014.svg/1200px-PayPal_Logo_Icon_2014.svg.png"
+            alt="PayPal" class="h-8" />
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Logo_payment_method_Orange_Money.png/800px-Logo_payment_method_Orange_Money.png"
+            alt="Orange Money" class="h-8" />
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WhatsApp Button -->
+  <a href="#"
+    class="fixed bottom-6 right-6 bg-green-500 hover:bg-green-600 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg z-50">
+    <i class="fab fa-whatsapp text-2xl"></i>
+  </a>
+
+  <!-- Notification Element -->
+  <div id="notification" class="notification hidden">
+    <i class="notification-icon fas fa-check-circle"></i>
+    <span id="notification-message"></span>
+    <span class="notification-close" onclick="hideNotification()">
+      <i class="fas fa-times"></i>
+    </span>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+  
+  <script>
+
+ // Theme toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+        
+        // Check for saved user preference or use system preference
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            html.classList.add('dark');
+        } else {
+            html.classList.remove('dark');
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+        
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Prevent default anchor behavior
+        document.querySelectorAll('a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                if (this.getAttribute('href') === '#') {
+                    e.preventDefault();
+                }
+            });
+        });
+
+
+
+    // Configuration Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyDoqUYqBgsdcJ79sr0bUlu2uKr7jnrSm8M",
+      authDomain: "rpjr-c20fc.firebaseapp.com",
+      projectId: "rpjr-c20fc",
+      storageBucket: "rpjr-c20fc.appspot.com",
+      messagingSenderId: "888201883329",
+      appId: "1:888201883329:web:88bd104a15cc4575db2e40",
+      measurementId: "G-ZQZQQBGHN4"
+    };
+
+    // Initialiser Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Variables globales
+    let allProducts = [];
+    let filteredProducts = [];
+    let currentSort = 'newest';
+
+    // Charger tous les produits
+    async function loadAllProducts() {
+      const productsGrid = document.getElementById('products-grid');
+      productsGrid.innerHTML = '<div class="col-span-3 text-center py-12"><div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div></div>';
+
+      try {
+        const querySnapshot = await db.collection("products").get();
+        allProducts = [];
+        
+        querySnapshot.forEach(doc => {
+          const product = doc.data();
+          product.id = doc.id;
+          allProducts.push(product);
+        });
+
+        // Filtrer uniquement les télévisions
+        filteredProducts = allProducts.filter(p => p.type === "television");
+        
+        if (filteredProducts.length === 0) {
+          productsGrid.innerHTML = '<div class="col-span-3 text-center py-8 text-gray-500">Aucune télévision disponible pour le moment.</div>';
+        } else {
+          // Trier et afficher les produits
+          sortProducts();
+          renderProducts();
+        }
+        
+        document.getElementById('total-products').textContent = filteredProducts.length;
+        document.getElementById('pagination-total').textContent = filteredProducts.length;
+      } catch (error) {
+        console.error('Error loading products:', error);
+        productsGrid.innerHTML = '<div class="col-span-3 text-center py-8 text-red-500">Erreur lors du chargement des produits</div>';
+        showNotification('Erreur lors du chargement des produits', true);
+      }
+    }
+
+    // Trier les produits
+    function sortProducts() {
+      switch(currentSort) {
+        case 'price_asc':
+          filteredProducts.sort((a, b) => a.price - b.price);
+          break;
+        case 'price_desc':
+          filteredProducts.sort((a, b) => b.price - a.price);
+          break;
+        case 'newest':
+          filteredProducts.sort((a, b) => b.createdAt.toDate() - a.createdAt.toDate());
+          break;
+        default:
+          // Par défaut: nouveautés
+          filteredProducts.sort((a, b) => b.createdAt.toDate() - a.createdAt.toDate());
+      }
+    }
+
+    // Afficher les produits
+    function renderProducts() {
+      const productsGrid = document.getElementById('products-grid');
+      productsGrid.innerHTML = '';
+      
+      filteredProducts.forEach(product => {
+        // Formater le prix
+        const formatPrice = (price) => {
+          return new Intl.NumberFormat('fr-FR').format(price);
+        };
+
+        // Ajouter la taille si disponible
+        const sizeInfo = product.size ? `<span class="text-gray-500">${product.size}"</span>` : '';
+
+        const productCard = `
+          <div class="product-card bg-white dark:bg-gray-700 rounded-lg overflow-hidden shadow-sm transition-all duration-300"
+               data-brand="${product.brand}" data-price="${product.price}" data-id="${product.id}">
+            <div class="relative">
+              <a href="product-detail.html?id=${product.id}">
+                <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-contain p-4" />
+              </a>
+              ${product.oldPrice ? `
+              <div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+                -${Math.round((1 - product.price / product.oldPrice) * 100)}%
+              </div>
+              ` : ''}
+              <button class="absolute top-2 left-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white p-2 rounded-full shadow hover:text-red-500">
+                <i class="far fa-heart"></i>
+              </button>
+            </div>
+            <div class="p-4">
+              <a href="product-detail.html?id=${product.id}" class="block">
+                <h3 class="text-sm font-medium mb-1 hover:text-primary">
+                  ${product.name} ${sizeInfo}
+                </h3>
+              </a>
+              <div class="flex items-center mb-2">
+                <div class="flex text-yellow-400 text-xs">
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star-half-alt"></i>
+                </div>
+                <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(128)</span>
+              </div>
+              <div class="flex items-center mb-3">
+                <span class="text-primary font-bold">${formatPrice(product.price)} FCFA</span>
+                ${product.oldPrice ? `
+                <span class="text-xs text-gray-500 dark:text-gray-300 line-through ml-2">${formatPrice(product.oldPrice)} FCFA</span>
+                ` : ''}
+              </div>
+              <div class="flex justify-between">
+                <button class="bg-primary text-white px-3 py-1 rounded-md text-sm hover:bg-secondary flex items-center add-to-cart" data-product='${JSON.stringify(product)}'>
+                  <i class="fas fa-shopping-cart mr-2"></i> Ajouter
+                </button>
+                <a href="produit.html?id=${product.id}" class="border border-primary text-primary px-3 py-1 rounded-md text-sm hover:bg-primary hover:text-white flex items-center">
+                  Voir plus
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        productsGrid.innerHTML += productCard;
+      });
+
+      // Réattacher les événements après le chargement
+      attachEventListeners();
+    }
+
+    // Fonction pour ajouter au panier
+    function addToCart(product) {
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+      const existingItem = cart.find(item => item.id === product.id);
+
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ 
+          id: product.id,
+          title: product.name,
+          price: product.price,
+          image: product.image,
+          brand: product.brand,
+          quantity: 1
+        });
+      }
+
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartCount();
+      showNotification('Produit ajouté au panier', false);
+    }
+
+    // Mettre à jour le compteur du panier
+    function updateCartCount() {
+      const cart = JSON.parse(localStorage.getItem('cart')) || [];
+      const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+      document.getElementById('cart-count').textContent = totalItems;
+    }
+
+    // Afficher une notification
+    function showNotification(message, isError = false) {
+      const notification = document.getElementById('notification');
+      const messageElement = document.getElementById('notification-message');
+
+      messageElement.textContent = message;
+      notification.className = isError ? 'notification notification-error' : 'notification';
+      notification.classList.add('show');
+
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+
+    // Cacher la notification
+    function hideNotification() {
+      document.getElementById('notification').classList.remove('show');
+    }
+
+    // Attacher les écouteurs d'événements
+    function attachEventListeners() {
+      // Ajouter au panier
+      document.querySelectorAll('.add-to-cart').forEach(button => {
+        button.addEventListener('click', function(e) {
+          e.preventDefault();
+          const product = JSON.parse(this.getAttribute('data-product'));
+          addToCart(product);
+        });
+      });
+
+      // Gestion du tri
+      document.getElementById('sort-select').addEventListener('change', function() {
+        currentSort = this.value;
+        sortProducts();
+        renderProducts();
+      });
+    }
+
+    // Initialiser le compteur du panier et charger les produits
+    document.addEventListener('DOMContentLoaded', function() {
+      updateCartCount();
+      loadAllProducts();
+    });
+
+   
+        
+  </script>
+</body>
+</html>

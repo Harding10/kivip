@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Products collection: Anyone can read, only admins can write
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+                   get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+    }
+    
+    // Users collection: Users can read/update/delete their own data, authenticated users can create
+    match /users/{userId} {
+      allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null;
+      
+      // Sous-collection favorites: Les utilisateurs peuvent gérer leurs propres favoris
+      match /favorites/{favoriteId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+    
+    // Orders collection: Users can read/update their own orders, admins can manage all orders
+    match /orders/{orderId} {
+      allow read: if request.auth != null && 
+                   (request.auth.uid == resource.data.userId || 
+                    get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin");
+      
+      allow create: if request.auth != null;
+      
+      allow update: if request.auth != null && 
+                    (
+                      // Les utilisateurs peuvent mettre à jour leurs propres commandes en attente
+                      (request.auth.uid == resource.data.userId && resource.data.status == "pending") ||
+                      // Les utilisateurs peuvent mettre à jour les propriétés hiddenBy et isHidden de leurs propres commandes
+                      (request.auth.uid == resource.data.userId && 
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hiddenBy', 'isHidden'])) ||
+                      // Les admins peuvent tout faire
+                      get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin"
+                    );
+      
+      allow delete: if request.auth != null && 
+                    get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+    }
+  }
+}

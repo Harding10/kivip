@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <style>
+      :root {
+        --primary: #f59e42;
+        --secondary: #2563eb;
+        --sidebar-bg: #18181b;
+        --sidebar-hover: #23232a;
+        --header-bg: #fff;
+        --header-text: #18181b;
+      }
+      .bg-primary { background-color: var(--primary) !important; }
+      .text-primary { color: var(--primary) !important; }
+      .bg-secondary { background-color: var(--secondary) !important; }
+      .text-secondary { color: var(--secondary) !important; }
+      .sidebar { transition: all 0.3s ease; background: var(--sidebar-bg) !important; box-shadow: 2px 0 8px 0 rgba(0,0,0,0.04); border-radius: 0 1rem 1rem 0; }
+      .sidebar.collapsed { width: 80px; }
+      .sidebar.collapsed .sidebar-text { display: none; }
+      .sidebar.collapsed .sidebar-icon { margin-right: 0; }
+      .main-content { transition: all 0.3s ease; }
+      .main-content.expanded { margin-left: 80px; }
+      .sidebar a.bg-primary { background: var(--primary) !important; color: #fff !important; }
+      .sidebar a.bg-primary:hover { background: var(--secondary) !important; color: #fff !important; }
+      .sidebar a, .sidebar button { border-radius: 0.5rem; transition: background 0.2s, color 0.2s; }
+      .sidebar a:hover, .sidebar button:hover { background: var(--sidebar-hover) !important; color: var(--primary) !important; }
+      .sidebar .sidebar-icon { font-size: 1.2rem; }
+      .sidebar .sidebar-text { font-size: 1rem; }
+      .sidebar .active { background: var(--primary) !important; color: #fff !important; }
+      .sidebar .sidebar-section { margin-bottom: 1.5rem; border-bottom: 1px solid #23232a; padding-bottom: 1rem; }
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paramètres - RPJtechelectro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>.sidebar { transition: all 0.3s ease; } .sidebar.collapsed { width: 80px; } .sidebar.collapsed .sidebar-text { display: none; } .sidebar.collapsed .sidebar-icon { margin-right: 0; } .main-content { transition: all 0.3s ease; } .main-content.expanded { margin-left: 80px; }</style>
+</head>
+<body class="bg-gray-100">
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar fixed top-0 left-0 h-full text-white w-64 z-50">
+        <div class="p-4 flex items-center justify-between border-b border-gray-700">
+            <a href="dashboard.html" class="text-2xl font-bold text-primary">RPJ<span class="text-secondary">Admin</span></a>
+            <button id="toggle-sidebar" class="text-gray-400 hover:text-white"><i class="fas fa-bars"></i></button>
+        </div>
+        <nav class="p-4">
+            <ul class="space-y-2">
+                <li><a href="dashboard.html" class="flex items-center p-2 rounded-lg hover:bg-secondary"><i class="fas fa-tachometer-alt sidebar-icon mr-3"></i><span class="sidebar-text">Tableau de bord</span></a></li>
+                <li><a href="produits.html" class="flex items-center p-2 rounded-lg hover:bg-secondary"><i class="fas fa-boxes sidebar-icon mr-3"></i><span class="sidebar-text">Produits</span></a></li>
+                <li><a href="categories.html" class="flex items-center p-2 rounded-lg hover:bg-secondary"><i class="fas fa-tags sidebar-icon mr-3"></i><span class="sidebar-text">Catégories</span></a></li>
+                <li><a href="commandes.html" class="flex items-center p-2 rounded-lg hover:bg-secondary"><i class="fas fa-shopping-cart sidebar-icon mr-3"></i><span class="sidebar-text">Commandes</span></a></li>
+                <li><a href="revenus.html" class="flex items-center p-2 rounded-lg hover:bg-secondary"><i class="fas fa-money-bill-wave sidebar-icon mr-3"></i><span class="sidebar-text">Revenus</span></a></li>
+                <li><a href="utilisateurs.html" class="flex items-center p-2 rounded-lg hover:bg-secondary"><i class="fas fa-users sidebar-icon mr-3"></i><span class="sidebar-text">Utilisateurs</span></a></li>
+                <li><a href="settings.html" class="flex items-center p-2 rounded-lg bg-primary text-white"><i class="fas fa-cog sidebar-icon mr-3"></i><span class="sidebar-text">Paramètres</span></a></li>
+            </ul>
+        </nav>
+        <div class="absolute bottom-0 w-full p-4 border-t border-gray-700">
+            <button onclick="logout()" class="flex items-center p-2 rounded-lg hover:bg-secondary w-full"><i class="fas fa-sign-out-alt sidebar-icon mr-3"></i><span class="sidebar-text">Déconnexion</span></button>
+        </div>
+    </div>
+    <!-- Main Content -->
+    <div id="main-content" class="main-content ml-64 min-h-screen">
+        <header class="bg-white shadow-sm py-4 px-6 flex justify-between items-center sticky top-0 z-40" style="background: var(--header-bg); color: var(--header-text);">
+            <h1 class="text-2xl font-bold text-primary">Paramètres</h1>
+        </header>
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">Paramètres du site</h2>
+            </div>
+            <form id="settings-form" class="max-w-xl mx-auto bg-white rounded-lg shadow p-6">
+                <div class="mb-4">
+                    <label for="site-title" class="block text-sm font-medium mb-2 text-gray-700">Titre du site</label>
+                    <input type="text" id="site-title" class="w-full p-3 border border-gray-300 rounded-lg">
+                </div>
+                <div class="mb-4">
+                    <label for="site-description" class="block text-sm font-medium mb-2 text-gray-700">Description</label>
+                    <textarea id="site-description" rows="3" class="w-full p-3 border border-gray-300 rounded-lg"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label for="site-email" class="block text-sm font-medium mb-2 text-gray-700">Email de contact</label>
+                    <input type="email" id="site-email" class="w-full p-3 border border-gray-300 rounded-lg">
+                </div>
+                <div class="flex justify-end mt-6">
+                    <button type="button" id="reset-settings" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 mr-2">Réinitialiser</button>
+                    <button type="submit" id="save-settings" class="px-4 py-2 bg-primary hover:bg-secondary text-white rounded-lg flex items-center">
+                        <span id="save-settings-text">Enregistrer</span>
+                        <div id="save-settings-spinner" class="loader hidden ml-2"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    </div>
+    <div id="alert-container"></div>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script>
+        // Configuration Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoqUYqBgsdcJ79sr0bUlu2uKr7jnrSm8M",
+            authDomain: "rpjr-c20fc.firebaseapp.com",
+            projectId: "rpjr-c20fc",
+            storageBucket: "rpjr-c20fc.appspot.com",
+            messagingSenderId: "888201883329",
+            appId: "1:888201883329:web:88bd104a15cc4575db2e40",
+            measurementId: "G-ZQZQQBGHN4"
+        };
+
+        // Initialiser Firebase
+        firebase.initializeApp(firebaseConfig);
+    const firebaseConfig = {
+        apiKey: "AIzaSyDoqUYqBgsdcJ79sr0bUlu2uKr7jnrSm8M",
+        authDomain: "rpjr-c20fc.firebaseapp.com",
+        projectId: "rpjr-c20fc",
+        storageBucket: "rpjr-c20fc.appspot.com",
+        messagingSenderId: "888201883329",
+        appId: "1:888201883329:web:88bd104a15cc4575db2e40",
+        measurementId: "G-ZQZQQBGHN4"
+    };
+    
+    // Initialiser Firebase
+    firebase.initializeApp(firebaseConfig);
+
+    function setupApplication() {
+        const db = firebase.firestore();
+
+        function loadSettings() {
+            db.collection('settings').doc('site').get().then(doc => {
+                if (doc.exists) {
+                    const data = doc.data();
+                    document.getElementById('site-title').value = data.title || '';
+                    document.getElementById('site-description').value = data.description || '';
+                    document.getElementById('site-email').value = data.email || '';
+                }
+            }).catch(err => showAlert('Erreur de chargement des paramètres.', 'error'));
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            const title = document.getElementById('site-title').value.trim();
+            const description = document.getElementById('site-description').value.trim();
+            const email = document.getElementById('site-email').value.trim();
+            const saveButtonText = document.getElementById('save-settings-text');
+            const saveSpinner = document.getElementById('save-settings-spinner');
+
+            saveButtonText.textContent = 'Enregistrement...';
+            saveSpinner.classList.remove('hidden');
+
+            db.collection('settings').doc('site').set({ title, description, email }, { merge: true }).then(() => {
+                showAlert('Paramètres enregistrés avec succès.', 'success');
+            }).catch(() => {
+                showAlert('Erreur lors de l\'enregistrement.', 'error');
+            }).finally(() => {
+                saveButtonText.textContent = 'Enregistrer';
+                saveSpinner.classList.add('hidden');
+            });
+        }
+
+        function resetSettings() {
+            document.getElementById('settings-form').reset();
+            showAlert('Champs réinitialisés.', 'success');
+        }
+
+        loadSettings();
+        document.getElementById('settings-form').addEventListener('submit', saveSettings);
+        document.getElementById('reset-settings').addEventListener('click', resetSettings);
+    }
+
+    function showAlert(message, type = 'success') {
+        const alertContainer = document.getElementById('alert-container');
+        const color = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+        alertContainer.innerHTML = `<div class="fixed bottom-4 right-4 text-white p-4 rounded-lg shadow-lg ${color}" role="alert">${message}</div>`;
+        setTimeout(() => { alertContainer.innerHTML = ''; }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeFirebase);
+
+    // Scripts non dépendants de Firebase
+    document.getElementById('toggle-sidebar').addEventListener('click', function() {
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        sidebar.classList.toggle('collapsed');
+        mainContent.classList.toggle('expanded');
+    });
+    function logout() { window.location.href = 'auth.html'; }
+    </script>
+</body>
+</html>

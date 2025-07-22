@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produits - RPJtechelectro Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsGZkDW8VY8zrihG7x2qUHj6SZJeOTUvgsBw&s"
+        type="image/x-icon">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF7B00',
+                        secondary: '#FF9500',
+                        dark: '#1A1A1A',
+                        success: '#10B981',
+                        danger: '#EF4444'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-storage-compat.js"></script>
+    <style>
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #FF7B00;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 100;
+            max-width: 350px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .notification-success {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+        }
+
+        .notification-error {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            color: white;
+        }
+
+        .notification-info {
+            background: linear-gradient(135deg, #3B82F6, #2563EB);
+            color: white;
+        }
+
+        .notification-content {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .notification-icon {
+            font-size: 24px;
+            margin-right: 12px;
+        }
+
+        .notification-body {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .notification-close {
+            cursor: pointer;
+            padding: 8px;
+            margin-left: 10px;
+        }
+
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .sidebar.collapsed .sidebar-text {
+            display: none;
+        }
+
+        .sidebar.collapsed .sidebar-icon {
+            margin-right: 0;
+        }
+
+        .main-content {
+            transition: all 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 80px;
+        }
+
+        .preview-image {
+            max-height: 200px;
+            object-fit: contain;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-published {
+            background-color: #D1FAE5;
+            color: #065F46;
+        }
+
+        .status-draft {
+            background-color: #FEF3C7;
+            color: #92400E;
+        }
+
+        .status-out_of_stock {
+            background-color: #FEE2E2;
+            color: #B91C1C;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 50;
+                height: 100vh;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .product-card {
+                flex-direction: column;
+            }
+
+            .product-image {
+                width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <!-- Notification Toast -->
+    <div id="notification" class="notification hidden">
+        <div class="notification-content" id="notification-content">
+            <div id="notification-icon" class="notification-icon"></div>
+            <div class="notification-body">
+                <h5 id="notification-title" class="notification-title"></h5>
+                <p id="notification-message" class="text-sm"></p>
+            </div>
+            <button onclick="hideNotification()" class="notification-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar fixed top-0 left-0 h-full bg-dark text-white w-64 z-50">
+        <div class="p-4 flex items-center justify-between border-b border-gray-700">
+            <a href="index.html" class="text-2xl font-bold text-primary">RPJ<span
+                    class="text-secondary">Admin</span></a>
+            <button id="toggle-sidebar" class="text-gray-400 hover:text-white">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <nav class="p-4">
+            <ul class="space-y-2">
+                <li>
+                    <a href="dashboard.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700">
+                        <i class="fas fa-tachometer-alt sidebar-icon mr-3"></i>
+                        <span class="sidebar-text">Tableau de bord</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="produits.html" class="flex items-center p-2 rounded-lg bg-primary text-white">
+                        <i class="fas fa-boxes sidebar-icon mr-3"></i>
+                        <span class="sidebar-text">Produits</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="categories.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700">
+                        <i class="fas fa-tags sidebar-icon mr-3"></i>
+                        <span class="sidebar-text">Catégories</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="commandes.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700">
+                        <i class="fas fa-shopping-cart sidebar-icon mr-3"></i>
+                        <span class="sidebar-text">Commandes</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="revenus.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700">
+                        <i class="fas fa-money-bill-wave sidebar-icon mr-3"></i>
+                        <span class="sidebar-text">Revenus</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="utilisateurs.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700">
+                        <i class="fas fa-users sidebar-icon mr-3"></i>
+                        <span class="sidebar-text">Utilisateurs</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="settings.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700">
+                        <i class="fas fa-cog sidebar-icon mr-3"></i>
+                        <span class="sidebar-text">Paramètres</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="absolute bottom-0 w-full p-4 border-t border-gray-700">
+            <button onclick="logout()" class="flex items-center p-2 rounded-lg hover:bg-gray-700 w-full">
+                <i class="fas fa-sign-out-alt sidebar-icon mr-3"></i>
+                <span class="sidebar-text">Déconnexion</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content" class="main-content ml-64 min-h-screen">
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn"
+            class="mobile-menu-btn fixed top-4 left-4 z-40 bg-primary text-white p-2 rounded-lg md:hidden">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Top Navigation -->
+        <header class="bg-white shadow-sm py-4 px-6 flex justify-between items-center sticky top-0 z-40">
+            <h1 class="text-2xl font-bold text-gray-800">Gestion des Produits</h1>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <i class="fas fa-bell text-gray-500 hover:text-primary cursor-pointer"></i>
+                    <span
+                        class="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full h-5 w-5 flex items-center justify-center"
+                        id="notification-count">0</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <img id="user-avatar" src="https://via.placeholder.com/40" alt="Admin" class="w-8 h-8 rounded-full">
+                    <span id="user-name" class="font-medium">Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Products Content -->
+        <div class="p-6">
+            <!-- Filters and Actions -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                <div class="w-full md:w-auto">
+                    <div class="relative">
+                        <input type="text" id="product-search" placeholder="Rechercher un produit..."
+                            class="pl-10 pr-4 py-2 border rounded-lg w-full md:w-64">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="flex flex-col md:flex-row gap-3 w-full md:w-auto">
+                    <select id="category-filter" class="border rounded-lg px-4 py-2 w-full md:w-48">
+                        <option value="">Toutes catégories</option>
+                        <option value="television">Télévision</option>
+                        <option value="smartphone">Smartphone</option>
+                        <option value="laptop">Ordinateur portable</option>
+                        <option value="appliance">Électroménager</option>
+                        <option value="gaming">Jeux vidéo</option>
+                    </select>
+                    <select id="status-filter" class="border rounded-lg px-4 py-2 w-full md:w-48">
+                        <option value="">Tous statuts</option>
+                        <option value="published">Publié</option>
+                        <option value="draft">Brouillon</option>
+                        <option value="out_of_stock">Rupture</option>
+                    </select>
+                    <a href="dashboard.html#products-tab"
+                        class="bg-primary hover:bg-secondary text-white font-bold py-2 px-4 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-plus mr-2"></i> Ajouter
+                    </a>
+                </div>
+            </div>
+
+            <!-- Products Count -->
+            <div class="bg-white rounded-lg shadow p-4 mb-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="font-medium text-gray-700">Total des produits</h3>
+                        <p class="text-2xl font-bold" id="total-products-count">0</p>
+                    </div>
+                    <div class="flex space-x-4">
+                        <div class="text-center">
+                            <h3 class="font-medium text-gray-700">Publiés</h3>
+                            <p class="text-xl font-bold text-green-600" id="published-count">0</p>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="font-medium text-gray-700">Brouillons</h3>
+                            <p class="text-xl font-bold text-yellow-600" id="draft-count">0</p>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="font-medium text-gray-700">Rupture</h3>
+                            <p class="text-xl font-bold text-red-600" id="out-of-stock-count">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="products-grid">
+                <!-- Products will be loaded here -->
+                <div class="col-span-full text-center py-8">
+                    <div class="loader mx-auto"></div>
+                    <p class="mt-2 text-gray-600">Chargement des produits...</p>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="flex items-center justify-between mt-6">
+                <div>
+                    <p class="text-sm text-gray-700">
+                        Affichage de <span id="pagination-start">1</span> à <span id="pagination-end">10</span> sur
+                        <span id="pagination-total">0</span> produits
+                    </p>
+                </div>
+                <div class="flex space-x-2">
+                    <button id="prev-page"
+                        class="px-4 py-2 border rounded-md text-gray-700 bg-white disabled:opacity-50">
+                        Précédent
+                    </button>
+                    <button id="next-page"
+                        class="px-4 py-2 border rounded-md text-gray-700 bg-white disabled:opacity-50">
+                        Suivant
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Details Modal -->
+    <div id="product-details-modal"
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center border-b p-4">
+                <h3 class="text-xl font-bold">Détails du produit</h3>
+                <button id="close-product-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div id="product-details-content" class="space-y-4">
+                    <!-- Product details will be inserted here -->
+                </div>
+                <div class="flex justify-end mt-6 space-x-3">
+                    <button id="edit-product-btn" class="px-4 py-2 bg-primary hover:bg-secondary text-white rounded-lg">
+                        <i class="fas fa-edit mr-2"></i> Modifier
+                    </button>
+                    <button id="close-product-details-btn"
+                        class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+                        Fermer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoqUYqBgsdcJ79sr0bUlu2uKr7jnrSm8M",
+            authDomain: "rpjr-c20fc.firebaseapp.com",
+            projectId: "rpjr-c20fc",
+            storageBucket: "rpjr-c20fc.appspot.com",
+            messagingSenderId: "888201883329",
+            appId: "1:888201883329:web:88bd104a15cc4575db2e40",
+            measurementId: "G-ZQZQQBGHN4"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Global variables
+        let currentUser = null;
+        let products = [];
+        let filteredProducts = [];
+        let currentPage = 1;
+        const productsPerPage = 9; // 3 per row on desktop
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    currentUser = user;
+                    loadUserInfo(user.uid);
+                    checkAdminStatus(user.uid);
+                    loadProducts();
+                    loadOrderNotifications();
+                } else {
+                    window.location.href = 'auth.html';
+                }
+            });
+
+            // Sidebar toggle
+            document.getElementById('toggle-sidebar').addEventListener('click', function () {
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('main-content');
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            });
+
+            // Mobile menu toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', function () {
+                document.getElementById('sidebar').classList.toggle('open');
+            });
+
+            // Filters
+            document.getElementById('product-search').addEventListener('input', filterProducts);
+            document.getElementById('category-filter').addEventListener('change', filterProducts);
+            document.getElementById('status-filter').addEventListener('change', filterProducts);
+
+            // Pagination
+            document.getElementById('prev-page').addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderProductsGrid();
+                }
+            });
+            document.getElementById('next-page').addEventListener('click', () => {
+                const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderProductsGrid();
+                }
+            });
+
+            // Product modal
+            document.getElementById('close-product-modal').addEventListener('click', closeProductModal);
+            document.getElementById('close-product-details-btn').addEventListener('click', closeProductModal);
+            document.getElementById('edit-product-btn').addEventListener('click', editProduct);
+        });
+
+        // Load user info
+        function loadUserInfo(userId) {
+            db.collection('users').doc(userId).get()
+                .then(doc => {
+                    if (doc.exists) {
+                        const userData = doc.data();
+                        const fullName = `${userData.firstName || ''} ${userData.lastName || ''}`.trim();
+                        document.getElementById('user-name').textContent = fullName || 'Admin';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading user info:', error);
+                    showNotification('error', 'Erreur', 'Impossible de charger les informations utilisateur');
+                });
+        }
+
+        // Check admin status
+        function checkAdminStatus(userId) {
+            db.collection('users').doc(userId).get()
+                .then(doc => {
+                    if (!doc.exists || doc.data().role !== "admin") {
+                        showNotification('error', 'Accès refusé', 'Vous n\'avez pas les droits d\'administration');
+                        setTimeout(() => {
+                            window.location.href = 'principal.html';
+                        }, 2000);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking admin status:', error);
+                    showNotification('error', 'Erreur', 'Impossible de vérifier les permissions');
+                    setTimeout(() => {
+                        window.location.href = 'principal.html';
+                    }, 2000);
+                });
+        }
+
+        // Load order notifications
+        function loadOrderNotifications() {
+            db.collection('orders').where('status', '==', 'pending').onSnapshot(snapshot => {
+                document.getElementById('notification-count').textContent = snapshot.size;
+            });
+        }
+
+        // Load products
+        function loadProducts() {
+            db.collection('products').orderBy('createdAt', 'desc').onSnapshot(querySnapshot => {
+                products = [];
+                querySnapshot.forEach(doc => {
+                    const product = doc.data();
+                    product.id = doc.id;
+                    products.push(product);
+                });
+
+                // Update counts
+                updateProductCounts();
+
+                // Initial render
+                filterProducts();
+            }, error => {
+                console.error('Error loading products:', error);
+                showNotification('error', 'Erreur', 'Impossible de charger les produits');
+            });
+        }
+
+        // Update product counts
+        function updateProductCounts() {
+            document.getElementById('total-products-count').textContent = products.length;
+
+            const publishedCount = products.filter(p => p.status === 'published').length;
+            const draftCount = products.filter(p => p.status === 'draft').length;
+            const outOfStockCount = products.filter(p => p.status === 'out_of_stock').length;
+
+            document.getElementById('published-count').textContent = publishedCount;
+            document.getElementById('draft-count').textContent = draftCount;
+            document.getElementById('out-of-stock-count').textContent = outOfStockCount;
+        }
+
+        // Filter products
+        function filterProducts() {
+            const searchQuery = document.getElementById('product-search').value.toLowerCase();
+            const categoryFilter = document.getElementById('category-filter').value;
+            const statusFilter = document.getElementById('status-filter').value;
+
+            filteredProducts = products.filter(product => {
+                // Search filter
+                const matchesSearch = product.name.toLowerCase().includes(searchQuery) ||
+                    product.description.toLowerCase().includes(searchQuery) ||
+                    product.brand.toLowerCase().includes(searchQuery);
+
+                // Category filter
+                const matchesCategory = !categoryFilter || product.type === categoryFilter;
+
+                // Status filter
+                const matchesStatus = !statusFilter || product.status === statusFilter;
+
+                return matchesSearch && matchesCategory && matchesStatus;
+            });
+
+            currentPage = 1; // Reset to first page when filters change
+            renderProductsGrid();
+        }
+
+        // Render products grid
+        function renderProductsGrid() {
+            const productsGrid = document.getElementById('products-grid');
+            const startIndex = (currentPage - 1) * productsPerPage;
+            const endIndex = Math.min(startIndex + productsPerPage, filteredProducts.length);
+            const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+
+            // Update pagination info
+            document.getElementById('pagination-start').textContent = startIndex + 1;
+            document.getElementById('pagination-end').textContent = endIndex;
+            document.getElementById('pagination-total').textContent = filteredProducts.length;
+
+            // Update pagination buttons
+            document.getElementById('prev-page').disabled = currentPage === 1;
+            document.getElementById('next-page').disabled = endIndex >= filteredProducts.length;
+
+            if (filteredProducts.length === 0) {
+                productsGrid.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <i class="fas fa-box-open text-4xl text-gray-400 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-700">Aucun produit trouvé</h3>
+                        <p class="text-gray-500 mt-1">Aucun produit ne correspond à vos critères de recherche.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            productsGrid.innerHTML = '';
+
+            paginatedProducts.forEach(product => {
+                const statusClass = {
+                    'published': 'status-published',
+                    'draft': 'status-draft',
+                    'out_of_stock': 'status-out_of_stock'
+                }[product.status] || 'status-draft';
+
+                const statusText = {
+                    'published': 'Publié',
+                    'draft': 'Brouillon',
+                    'out_of_stock': 'Rupture'
+                }[product.status] || product.status;
+
+                const productCard = document.createElement('div');
+                productCard.className = 'bg-white rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow';
+                productCard.innerHTML = `
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="${statusClass} status-badge">${statusText}</span>
+                            <span class="text-sm text-gray-500 capitalize">${product.type}</span>
+                        </div>
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-contain mb-4">
+                        <h3 class="font-bold text-lg mb-1 truncate">${product.name}</h3>
+                        <p class="text-gray-600 text-sm mb-2 line-clamp-2">${product.description}</p>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="font-bold text-primary">${product.price.toLocaleString('fr-FR')} FCFA</span>
+                            <button class="view-product-btn text-sm bg-gray-100 hover:bg-gray-200 text-gray-800 py-1 px-3 rounded" data-id="${product.id}">
+                                Voir <i class="fas fa-chevron-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                productsGrid.appendChild(productCard);
+            });
+
+            // Add event listeners to view buttons
+            document.querySelectorAll('.view-product-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const productId = this.getAttribute('data-id');
+                    openProductModal(productId);
+                });
+            });
+        }
+
+        // Open product modal
+        function openProductModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const statusClass = {
+                'published': 'status-published',
+                'draft': 'status-draft',
+                'out_of_stock': 'status-out_of_stock'
+            }[product.status] || 'status-draft';
+
+            const statusText = {
+                'published': 'Publié',
+                'draft': 'Brouillon',
+                'out_of_stock': 'Rupture'
+            }[product.status] || product.status;
+
+            const content = document.getElementById('product-details-content');
+            content.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <img src="${product.image}" alt="${product.name}" class="w-full rounded-lg">
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold mb-2">${product.name}</h2>
+                        <div class="flex items-center space-x-4 mb-4">
+                            <span class="${statusClass} status-badge">${statusText}</span>
+                            <span class="text-gray-600 capitalize">${product.type}</span>
+                        </div>
+                        <p class="text-gray-700 mb-4">${product.description}</p>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <p class="text-sm text-gray-500">Marque</p>
+                                <p class="font-medium">${product.brand}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Taille</p>
+                                <p class="font-medium">${product.size ? product.size + ' pouces' : 'N/A'}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Stock</p>
+                                <p class="font-medium">${product.stock}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Statut</p>
+                                <p class="font-medium capitalize">${statusText}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <div class="flex justify-between items-center">
+                                <p class="text-gray-600">Prix actuel</p>
+                                <p class="text-xl font-bold text-primary">${product.price.toLocaleString('fr-FR')} FCFA</p>
+                            </div>
+                            ${product.oldPrice ? `
+                                <div class="flex justify-between items-center mt-2">
+                                    <p class="text-gray-600">Ancien prix</p>
+                                    <p class="text-lg line-through text-gray-500">${product.oldPrice.toLocaleString('fr-FR')} FCFA</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Set the product ID on the edit button
+            document.getElementById('edit-product-btn').setAttribute('data-id', product.id);
+
+            document.getElementById('product-details-modal').classList.remove('hidden');
+        }
+
+        // Close product modal
+        function closeProductModal() {
+            document.getElementById('product-details-modal').classList.add('hidden');
+        }
+
+        // Edit product
+        function editProduct() {
+            const productId = this.getAttribute('data-id');
+            window.location.href = `dashboard.html#products-tab?edit=${productId}`;
+        }
+
+        // Logout
+        function logout() {
+            auth.signOut().then(() => {
+                window.location.href = 'auth.html';
+            }).catch(error => {
+                console.error('Error logging out:', error);
+                showNotification('error', 'Erreur', 'Échec de la déconnexion');
+            });
+        }
+
+        // Show notification
+        function showNotification(type, title, message) {
+            const notification = document.getElementById('notification');
+            const content = document.getElementById('notification-content');
+            const icon = document.getElementById('notification-icon');
+            const titleElem = document.getElementById('notification-title');
+            const messageElem = document.getElementById('notification-message');
+
+            // Set notification style based on type
+            content.className = 'notification-content';
+            if (type === 'success') {
+                content.classList.add('notification-success');
+                icon.innerHTML = '<i class="fas fa-check-circle"></i>';
+            } else if (type === 'error') {
+                content.classList.add('notification-error');
+                icon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+            } else {
+                content.classList.add('notification-info');
+                icon.innerHTML = '<i class="fas fa-info-circle"></i>';
+            }
+
+            titleElem.textContent = title;
+            messageElem.textContent = message;
+            notification.classList.remove('hidden');
+
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 5000);
+        }
+
+        function hideNotification() {
+            document.getElementById('notification').classList.add('hidden');
+        }
+    </script>
+</body>
+
+</html>

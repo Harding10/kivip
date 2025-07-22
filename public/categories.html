@@ -1,0 +1,506 @@
+<style>
+    :root {
+        --primary: #f59e42;
+        --secondary: #2563eb;
+        --sidebar-bg: #18181b;
+        --sidebar-hover: #23232a;
+        --header-bg: #fff;
+        --header-text: #18181b;
+    }
+
+    .bg-primary {
+        background-color: var(--primary) !important;
+    }
+
+    .text-primary {
+        color: var(--primary) !important;
+    }
+
+    .bg-secondary {
+        background-color: var(--secondary) !important;
+    }
+
+    .text-secondary {
+        color: var(--secondary) !important;
+    }
+
+    .sidebar {
+        transition: all 0.3s ease;
+        background: var(--sidebar-bg) !important;
+        box-shadow: 2px 0 8px 0 rgba(0, 0, 0, 0.04);
+        border-radius: 0 1rem 1rem 0;
+    }
+
+    .sidebar.collapsed {
+        width: 80px;
+    }
+
+    .sidebar.collapsed .sidebar-text {
+        display: none;
+    }
+
+    .sidebar.collapsed .sidebar-icon {
+        margin-right: 0;
+    }
+
+    .main-content {
+        transition: all 0.3s ease;
+    }
+
+    .main-content.expanded {
+        margin-left: 80px;
+    }
+
+    .sidebar a.bg-primary {
+        background: var(--primary) !important;
+        color: #fff !important;
+    }
+
+    .sidebar a.bg-primary:hover {
+        background: var(--secondary) !important;
+        color: #fff !important;
+    }
+
+    .sidebar a,
+    .sidebar button {
+        border-radius: 0.5rem;
+        transition: background 0.2s, color 0.2s;
+    }
+
+    .sidebar a:hover,
+    .sidebar button:hover {
+        background: var(--sidebar-hover) !important;
+        color: var(--primary) !important;
+    }
+
+    .sidebar .sidebar-icon {
+        font-size: 1.2rem;
+    }
+
+    .sidebar .sidebar-text {
+        font-size: 1rem;
+    }
+
+    .sidebar .active {
+        background: var(--primary) !important;
+        color: #fff !important;
+    }
+
+    .sidebar .sidebar-section {
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #23232a;
+        padding-bottom: 1rem;
+    }
+</style>
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+
+<head>
+    <style>
+        :root {
+            --primary: #f59e42;
+            --secondary: #2563eb;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn {
+            font-weight: 600;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1.25rem;
+            transition: background 0.2s;
+        }
+
+        .input,
+        .textarea {
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            width: 100%;
+        }
+
+        .input:focus,
+        .textarea:focus {
+            outline: 2px solid var(--primary);
+            border-color: var(--primary);
+        }
+
+        .modal {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            border-radius: 1rem;
+        }
+
+        .alert {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catégories - RPJtechelectro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .sidebar.collapsed .sidebar-text {
+            display: none;
+        }
+
+        .sidebar.collapsed .sidebar-icon {
+            margin-right: 0;
+        }
+
+        .main-content {
+            transition: all 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 80px;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar fixed top-0 left-0 h-full bg-dark text-white w-64 z-50">
+        <div class="p-4 flex items-center justify-between border-b border-gray-700">
+            <a href="dashboard.html" class="text-2xl font-bold text-primary">RPJ<span
+                    class="text-secondary">Admin</span></a>
+            <button id="toggle-sidebar" class="text-gray-400 hover:text-white"><i class="fas fa-bars"></i></button>
+        </div>
+        <nav class="p-4">
+            <ul class="space-y-2">
+                <li><a href="dashboard.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700"><i
+                            class="fas fa-tachometer-alt sidebar-icon mr-3"></i><span class="sidebar-text">Tableau de
+                            bord</span></a></li>
+                <li><a href="produits.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700"><i
+                            class="fas fa-boxes sidebar-icon mr-3"></i><span class="sidebar-text">Produits</span></a>
+                </li>
+                <li><a href="categories.html" class="flex items-center p-2 rounded-lg bg-primary text-white"><i
+                            class="fas fa-tags sidebar-icon mr-3"></i><span class="sidebar-text">Catégories</span></a>
+                </li>
+                <li><a href="commandes.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700"><i
+                            class="fas fa-shopping-cart sidebar-icon mr-3"></i><span
+                            class="sidebar-text">Commandes</span></a></li>
+                <li><a href="revenus.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700"><i
+                            class="fas fa-money-bill-wave sidebar-icon mr-3"></i><span
+                            class="sidebar-text">Revenus</span></a></li>
+                <li><a href="utilisateurs.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700"><i
+                            class="fas fa-users sidebar-icon mr-3"></i><span
+                            class="sidebar-text">Utilisateurs</span></a></li>
+                <li><a href="settings.html" class="flex items-center p-2 rounded-lg hover:bg-gray-700"><i
+                            class="fas fa-cog sidebar-icon mr-3"></i><span class="sidebar-text">Paramètres</span></a>
+                </li>
+            </ul>
+        </nav>
+        <div class="absolute bottom-0 w-full p-4 border-t border-gray-700">
+            <button onclick="logout()" class="flex items-center p-2 rounded-lg hover:bg-gray-700 w-full"><i
+                    class="fas fa-sign-out-alt sidebar-icon mr-3"></i><span
+                    class="sidebar-text">Déconnexion</span></button>
+        </div>
+    </div>
+    <!-- Main Content -->
+    <div id="main-content" class="main-content ml-64 min-h-screen">
+        <header class="bg-white shadow-sm py-4 px-6 flex justify-between items-center sticky top-0 z-40">
+            <h1 class="text-2xl font-bold text-gray-800">Catégories</h1>
+        </header>
+        <div class="p-6">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+                <h2 class="text-xl font-bold">Liste des Catégories</h2>
+                <button id="add-category-btn" class="btn btn-primary flex items-center shadow">
+                    <i class="fas fa-plus mr-2"></i> Ajouter une catégorie
+                </button>
+            </div>
+            <div id="alert-container"></div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                Nom</th>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                Description</th>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categories-table-body" class="bg-white divide-y divide-gray-200">
+                        <tr>
+                            <td colspan="3" class="px-6 py-4 text-center text-gray-500">
+                                Aucune catégorie trouvée. Cliquez sur "Ajouter une catégorie" pour commencer.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- Modals pour ajout/édition/suppression -->
+        <div id="category-modal"
+            class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-md max-h-screen overflow-y-auto">
+                <div class="flex justify-between items-center border-b p-4">
+                    <h3 id="category-modal-title" class="text-xl font-bold">Ajouter une catégorie</h3>
+                    <button id="close-category-modal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="category-form" class="p-6">
+                    <input type="hidden" id="category-id">
+                    <div class="mb-4">
+                        <label for="category-name" class="block text-sm font-medium mb-2 text-gray-700">Nom *</label>
+                        <input type="text" id="category-name" required class="input" autocomplete="off">
+                    </div>
+                    <div class="mb-4">
+                        <label for="category-description"
+                            class="block text-sm font-medium mb-2 text-gray-700">Description</label>
+                        <textarea id="category-description" rows="3" class="textarea"></textarea>
+                    </div>
+                    <div class="flex justify-end space-x-4 mt-6">
+                        <button type="button" id="cancel-category"
+                            class="btn border border-gray-300 text-gray-700 hover:bg-gray-100">Annuler</button>
+                        <button type="submit" id="save-category" class="btn btn-primary flex items-center">
+                            <span id="save-category-text">Enregistrer</span>
+                            <div id="save-category-spinner" class="loader hidden ml-2"></div>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div id="delete-category-modal"
+            class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">Confirmer la suppression</h3>
+                    <button id="close-delete-category-modal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <p class="mb-6">Êtes-vous sûr de vouloir supprimer cette catégorie ? Cette action est irréversible.</p>
+                <div class="flex justify-end space-x-4">
+                    <button id="cancel-delete-category"
+                        class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Annuler</button>
+                    <button id="confirm-delete-category"
+                        class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg flex items-center">
+                        <span id="confirm-delete-category-text">Supprimer</span>
+                        <div id="delete-category-spinner" class="loader hidden ml-2"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Fin modals -->
+    </div>
+    </div>
+    <script>document.getElementById('toggle-sidebar').addEventListener('click', function () { const sidebar = document.getElementById('sidebar'); const mainContent = document.getElementById('main-content'); sidebar.classList.toggle('collapsed'); mainContent.classList.toggle('expanded'); }); function logout() { window.location.href = 'auth.html'; }</script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script>
+        // Firebase config (reprendre la config du dashboard)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoqUYqBgsdcJ79sr0bUlu2uKr7jnrSm8M",
+            authDomain: "rpjr-c20fc.firebaseapp.com",
+            projectId: "rpjr-c20fc",
+            storageBucket: "rpjr-c20fc.appspot.com",
+            messagingSenderId: "888201883329",
+            appId: "1:888201883329:web:88bd104a15cc4575db2e40",
+            measurementId: "G-ZQZQQBGHN4"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let currentUser = null;
+        let categories = [];
+
+        document.addEventListener('DOMContentLoaded', function () {
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    currentUser = user;
+                    loadCategories();
+                } else {
+                    window.location.href = 'auth.html';
+                }
+            });
+
+            document.getElementById('add-category-btn').addEventListener('click', openAddCategoryModal);
+            document.getElementById('close-category-modal').addEventListener('click', closeCategoryModal);
+            document.getElementById('cancel-category').addEventListener('click', closeCategoryModal);
+            document.getElementById('category-form').addEventListener('submit', saveCategory);
+            document.getElementById('close-delete-category-modal').addEventListener('click', closeDeleteCategoryModal);
+            document.getElementById('cancel-delete-category').addEventListener('click', closeDeleteCategoryModal);
+            document.getElementById('confirm-delete-category').addEventListener('click', confirmDeleteCategory);
+        });
+
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alert-container');
+            alertContainer.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => { alertContainer.innerHTML = ''; }, 3000);
+        }
+
+        function loadCategories() {
+            db.collection('categories').orderBy('name').onSnapshot(snapshot => {
+                categories = [];
+                snapshot.forEach(doc => {
+                    const cat = doc.data();
+                    cat.id = doc.id;
+                    categories.push(cat);
+                });
+                renderCategoriesTable();
+            }, error => {
+                renderCategoriesTable(true);
+            });
+        }
+
+        function renderCategoriesTable(error) {
+            const tableBody = document.getElementById('categories-table-body');
+            if (error) {
+                tableBody.innerHTML = `<tr><td colspan="3" class="px-6 py-4 text-center text-red-500">Erreur de chargement.</td></tr>`;
+                return;
+            }
+            if (categories.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="3" class="px-6 py-4 text-center text-gray-500">Aucune catégorie trouvée. Cliquez sur "Ajouter une catégorie" pour commencer.</td></tr>`;
+                return;
+            }
+            tableBody.innerHTML = '';
+            categories.forEach(cat => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap">${cat.name}</td>
+                <td class="px-6 py-4 whitespace-nowrap">${cat.description || ''}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <button class="btn btn-primary mr-2 edit-category" data-id="${cat.id}" title="Modifier"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-danger delete-category" data-id="${cat.id}" title="Supprimer"><i class="fas fa-trash"></i></button>
+                </td>
+            `;
+                tableBody.appendChild(row);
+            });
+            document.querySelectorAll('.edit-category').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    openEditCategoryModal(this.getAttribute('data-id'));
+                });
+            });
+            document.querySelectorAll('.delete-category').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    openDeleteCategoryModal(this.getAttribute('data-id'));
+                });
+            });
+        }
+
+        function openAddCategoryModal() {
+            document.getElementById('category-modal-title').textContent = 'Ajouter une catégorie';
+            document.getElementById('category-form').reset();
+            document.getElementById('category-id').value = '';
+            document.getElementById('category-modal').classList.remove('hidden');
+        }
+        function openEditCategoryModal(id) {
+            const cat = categories.find(c => c.id === id);
+            if (!cat) return;
+            document.getElementById('category-modal-title').textContent = 'Modifier la catégorie';
+            document.getElementById('category-id').value = cat.id;
+            document.getElementById('category-name').value = cat.name;
+            document.getElementById('category-description').value = cat.description || '';
+            document.getElementById('category-modal').classList.remove('hidden');
+        }
+        function closeCategoryModal() {
+            document.getElementById('category-modal').classList.add('hidden');
+        }
+        function openDeleteCategoryModal(id) {
+            document.getElementById('delete-category-modal').classList.remove('hidden');
+            document.getElementById('confirm-delete-category').setAttribute('data-id', id);
+        }
+        function closeDeleteCategoryModal() {
+            document.getElementById('delete-category-modal').classList.add('hidden');
+            document.getElementById('confirm-delete-category').removeAttribute('data-id');
+        }
+        function saveCategory(e) {
+            e.preventDefault();
+            const id = document.getElementById('category-id').value;
+            const name = document.getElementById('category-name').value.trim();
+            const description = document.getElementById('category-description').value.trim();
+            if (!name) {
+                showAlert('Le nom de la catégorie est requis.', 'error');
+                return;
+            }
+            document.getElementById('save-category-spinner').classList.remove('hidden');
+            if (id) {
+                db.collection('categories').doc(id).update({ name, description }).then(() => {
+                    closeCategoryModal();
+                    document.getElementById('save-category-spinner').classList.add('hidden');
+                    showAlert('Catégorie modifiée avec succès.', 'success');
+                }).catch(() => {
+                    showAlert('Erreur lors de la modification.', 'error');
+                    document.getElementById('save-category-spinner').classList.add('hidden');
+                });
+            } else {
+                db.collection('categories').add({ name, description }).then(() => {
+                    closeCategoryModal();
+                    document.getElementById('save-category-spinner').classList.add('hidden');
+                    showAlert('Catégorie ajoutée avec succès.', 'success');
+                }).catch(() => {
+                    showAlert('Erreur lors de l\'ajout.', 'error');
+                    document.getElementById('save-category-spinner').classList.add('hidden');
+                });
+            }
+        }
+        function confirmDeleteCategory() {
+            const id = document.getElementById('confirm-delete-category').getAttribute('data-id');
+            if (!id) return;
+            document.getElementById('delete-category-spinner').classList.remove('hidden');
+            db.collection('categories').doc(id).delete().then(() => {
+                closeDeleteCategoryModal();
+                document.getElementById('delete-category-spinner').classList.add('hidden');
+                showAlert('Catégorie supprimée.', 'success');
+            }).catch(() => {
+                showAlert('Erreur lors de la suppression.', 'error');
+                document.getElementById('delete-category-spinner').classList.add('hidden');
+            });
+        }
+    </script>
+</body>
+
+</html>

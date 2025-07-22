@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - RPJtechelectro</title>
+    <link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsGZkDW8VY8zrihG7x2qUHj6SZJeOTUvgsBw&s"
+        type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF7B00',
+                        secondary: '#FF9500',
+                        dark: '#1A1A1A',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    <style>
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #FF7B00;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 100;
+            max-width: 350px;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+
+<body class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <!-- Dégradé animé et bulles SVG -->
+    <div class="absolute inset-0 -z-10">
+        <svg width="100%" height="100%" class="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <radialGradient id="grad1" cx="50%" cy="50%" r="80%">
+                    <stop offset="0%" stop-color="#FF7B00" stop-opacity="0.25" />
+                    <stop offset="100%" stop-color="#FF9500" stop-opacity="0.10" />
+                </radialGradient>
+                <radialGradient id="grad2" cx="80%" cy="20%" r="60%">
+                    <stop offset="0%" stop-color="#FF9500" stop-opacity="0.18" />
+                    <stop offset="100%" stop-color="#FF7B00" stop-opacity="0.05" />
+                </radialGradient>
+            </defs>
+            <circle cx="30%" cy="20%" r="300" fill="url(#grad1)">
+                <animate attributeName="cy" values="20%;30%;20%" dur="8s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="80%" cy="80%" r="220" fill="url(#grad2)">
+                <animate attributeName="cy" values="80%;70%;80%" dur="10s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="60%" cy="10%" r="90" fill="#FF7B00" opacity="0.08">
+                <animate attributeName="cx" values="60%;65%;60%" dur="7s" repeatCount="indefinite" />
+            </circle>
+        </svg>
+    </div>
+    <!-- Notification Toast -->
+    <div id="notification" class="notification hidden">
+        <div class="flex items-center p-4 rounded-lg shadow-lg bg-white border-l-4 border-primary">
+            <div id="notification-icon" class="mr-3 text-xl"></div>
+            <div class="flex-1">
+                <h5 id="notification-title" class="font-bold"></h5>
+                <p id="notification-message" class="text-sm"></p>
+            </div>
+            <button onclick="hideNotification()" class="ml-4 text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <main class="container mx-auto px-4 py-12 min-h-screen flex items-center justify-center">
+        <div class="max-w-md w-full bg-white/70 backdrop-blur-md shadow-2xl overflow-hidden border border-orange-100 ring-1 ring-white/40"
+            style="box-shadow: 0 8px 32px 0 rgba(255,123,0,0.15), 0 1.5px 8px 0 rgba(0,0,0,0.08);">
+            <div class="px-8 py-6">
+                <div class="flex justify-center mb-6">
+                    <a href="index.html" class="text-3xl font-bold text-primary">RPJ<span
+                            class="text-secondary">techelectro</span></a>
+                </div>
+
+                <div class="flex border-b border-orange-200">
+                    <button id="login-tab"
+                        class="flex-1 py-3 px-4 text-center font-medium text-primary border-b-2 border-primary">
+                        Connexion
+                    </button>
+                    <button id="register-tab"
+                        class="flex-1 py-3 px-4 text-center font-medium text-gray-500 hover:text-gray-700">
+                        Inscription
+                    </button>
+                </div>
+
+                <!-- Login Form -->
+                <div id="login-form" class="pt-6">
+                    <form id="login-form-element">
+                        <div class="mb-4">
+                            <label for="login-email" class="block text-sm font-medium mb-2 text-gray-700">Email</label>
+                            <input type="email" id="login-email" placeholder="votre@email.com" required
+                                class="w-full p-3 border border-orange-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="login-password" class="block text-sm font-medium mb-2 text-gray-700">Mot de
+                                passe</label>
+                            <input type="password" id="login-password" placeholder="••••••••" required
+                                class="w-full p-3 border border-orange-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition">
+                        </div>
+
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="remember-me" class="rounded text-primary focus:ring-primary">
+                                <label for="remember-me" class="ml-2 text-sm text-gray-700">Se souvenir de moi</label>
+                            </div>
+                            <a href="reset-password.html" id="reset-password-link"
+                                class="text-sm text-primary hover:underline">Mot de passe oublié ?</a>
+                        </div>
+
+                        <button type="submit" id="login-button"
+                            class="w-full bg-primary hover:bg-secondary text-white font-bold py-3 px-4 rounded-lg mb-4 flex items-center justify-center transition-colors duration-300">
+                            <span id="login-button-text">Se connecter</span>
+                            <div id="login-spinner" class="loader hidden ml-2"></div>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Register Form -->
+                <div id="register-form" class="hidden pt-6">
+                    <form id="register-form-element">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="register-firstname"
+                                    class="block text-sm font-medium mb-2 text-gray-700">Prénom</label>
+                                <input type="text" id="register-firstname" placeholder="Prénom" required
+                                    class="w-full p-3 border border-orange-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition">
+                            </div>
+                            <div>
+                                <label for="register-lastname"
+                                    class="block text-sm font-medium mb-2 text-gray-700">Nom</label>
+                                <input type="text" id="register-lastname" placeholder="Nom" required
+                                    class="w-full p-3 border border-orange-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="register-email"
+                                class="block text-sm font-medium mb-2 text-gray-700">Email</label>
+                            <input type="email" id="register-email" placeholder="votre@email.com" required
+                                class="w-full p-3 border border-orange-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="register-phone"
+                                class="block text-sm font-medium mb-2 text-gray-700">Téléphone</label>
+                            <input type="tel" id="register-phone" placeholder="07 00 00 00 00" required
+                                class="w-full p-3 border border-orange-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="register-password" class="block text-sm font-medium mb-2 text-gray-700">Mot de
+                                passe</label>
+                            <input type="password" id="register-password" placeholder="••••••••" required minlength="8"
+                                class="w-full p-3 border border-orange-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition">
+                            <p class="text-xs text-gray-500 mt-1">Minimum 8 caractères avec chiffres et lettres</p>
+                        </div>
+
+                        <div class="mb-6">
+                            <label for="register-confirm-password"
+                                class="block text-sm font-medium mb-2 text-gray-700">Confirmer le mot de passe</label>
+                            <input type="password" id="register-confirm-password" placeholder="••••••••" required
+                                minlength="8"
+                                class="w-full p-3 border border-orange-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition">
+                        </div>
+
+                        <div class="flex items-center mb-6">
+                            <input type="checkbox" id="accept-terms" class="rounded text-primary focus:ring-primary"
+                                required>
+                            <label for="accept-terms" class="ml-2 text-sm text-gray-700">J'accepte les <a href="#"
+                                    class="text-primary hover:underline">CGU</a></label>
+                        </div>
+
+                        <button type="submit" id="register-button"
+                            class="w-full bg-primary hover:bg-secondary text-white font-bold py-3 px-4 rounded-lg mb-4 flex items-center justify-center transition-colors duration-300">
+                            <span id="register-button-text">S'inscrire</span>
+                            <div id="register-spinner" class="loader hidden ml-2"></div>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Configuration Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoqUYqBgsdcJ79sr0bUlu2uKr7jnrSm8M",
+            authDomain: "rpjr-c20fc.firebaseapp.com",
+            projectId: "rpjr-c20fc",
+            storageBucket: "rpjr-c20fc.appspot.com",
+            messagingSenderId: "888201883329",
+            appId: "1:888201883329:web:88bd104a15cc4575db2e40",
+            measurementId: "G-ZQZQQBGHN4"
+        };
+
+        // Initialisation Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Éléments du DOM
+            const loginTab = document.getElementById('login-tab');
+            const registerTab = document.getElementById('register-tab');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const loginFormElement = document.getElementById('login-form-element');
+            const registerFormElement = document.getElementById('register-form-element');
+
+            // Gestion des onglets
+            loginTab.addEventListener('click', function () {
+                loginTab.classList.add('text-primary', 'border-primary');
+                registerTab.classList.remove('text-primary', 'border-primary');
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+            });
+
+            registerTab.addEventListener('click', function () {
+                registerTab.classList.add('text-primary', 'border-primary');
+                loginTab.classList.remove('text-primary', 'border-primary');
+                registerForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            });
+
+            // Connexion utilisateur
+            loginFormElement.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                const rememberMe = document.getElementById('remember-me').checked;
+
+                // Afficher le spinner
+                document.getElementById('login-spinner').classList.remove('hidden');
+                document.getElementById('login-button-text').textContent = 'Connexion...';
+
+                try {
+                    // Configurer la persistance de session
+                    await auth.setPersistence(
+                        rememberMe ?
+                            firebase.auth.Auth.Persistence.LOCAL :
+                            firebase.auth.Auth.Persistence.SESSION
+                    );
+
+                    const userCredential = await auth.signInWithEmailAndPassword(email, password);
+
+                    // Vérifier le rôle de l'utilisateur
+                    const userDoc = await db.collection('users').doc(userCredential.user.uid).get();
+
+                    if (userDoc.exists && userDoc.data().role === "admin") {
+                        // Redirection vers le dashboard pour les admins
+                        showNotification('success', 'Connexion réussie', 'Redirection vers le dashboard...');
+                        setTimeout(() => {
+                            window.location.href = 'dashboard.html';
+                        }, 1500);
+                    } else {
+                        // Redirection vers la page principale pour les autres utilisateurs
+                        showNotification('success', 'Connexion réussie', 'Redirection en cours...');
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 1500);
+                    }
+
+                } catch (error) {
+                    let errorMessage = "Erreur de connexion";
+                    if (error.code === 'auth/wrong-password') {
+                        errorMessage = "Mot de passe incorrect";
+                    } else if (error.code === 'auth/user-not-found') {
+                        errorMessage = "Aucun compte avec cet email";
+                    }
+                    showNotification('error', 'Erreur', errorMessage);
+                } finally {
+                    document.getElementById('login-spinner').classList.add('hidden');
+                    document.getElementById('login-button-text').textContent = 'Se connecter';
+                }
+            });
+
+            // Inscription utilisateur
+            registerFormElement.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const email = document.getElementById('register-email').value;
+                const password = document.getElementById('register-password').value;
+                const confirmPassword = document.getElementById('register-confirm-password').value;
+                const firstName = document.getElementById('register-firstname').value;
+                const lastName = document.getElementById('register-lastname').value;
+                const phone = document.getElementById('register-phone').value;
+
+                // Validation
+                if (password !== confirmPassword) {
+                    showNotification('error', 'Erreur', 'Les mots de passe ne correspondent pas');
+                    return;
+                }
+
+                if (password.length < 8) {
+                    showNotification('error', 'Erreur', 'Le mot de passe doit contenir au moins 8 caractères');
+                    return;
+                }
+
+                // Afficher le spinner
+                document.getElementById('register-spinner').classList.remove('hidden');
+                document.getElementById('register-button-text').textContent = 'Inscription...';
+
+                try {
+                    // Création du compte
+                    const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+
+                    // Enregistrement dans Firestore
+                    await db.collection('users').doc(userCredential.user.uid).set({
+                        firstName,
+                        lastName,
+                        email,
+                        phone,
+                        role: "user",
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+
+                    showNotification('success', 'Inscription réussie', 'Votre compte a été créé avec succès');
+
+                    // Basculer vers l'onglet de connexion
+                    loginTab.click();
+
+                    // Réinitialiser le formulaire
+                    registerFormElement.reset();
+
+                } catch (error) {
+                    let errorMessage = "Erreur lors de l'inscription";
+                    if (error.code === 'auth/email-already-in-use') {
+                        errorMessage = "Cet email est déjà utilisé";
+                    } else if (error.code === 'auth/weak-password') {
+                        errorMessage = "Le mot de passe doit contenir au moins 8 caractères";
+                    }
+                    showNotification('error', 'Erreur', errorMessage);
+                } finally {
+                    document.getElementById('register-spinner').classList.add('hidden');
+                    document.getElementById('register-button-text').textContent = 'S\'inscrire';
+                }
+            });
+        });
+
+        // Fonction pour afficher les notifications
+        function showNotification(type, title, message) {
+            const notification = document.getElementById('notification');
+            const icon = document.getElementById('notification-icon');
+            const titleElem = document.getElementById('notification-title');
+            const messageElem = document.getElementById('notification-message');
+
+            icon.className = type === 'success' ? 'fas fa-check-circle text-green-500' : 'fas fa-exclamation-triangle text-red-500';
+            titleElem.textContent = title;
+            messageElem.textContent = message;
+            notification.classList.remove('hidden');
+
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 5000);
+        }
+
+        function hideNotification() {
+            document.getElementById('notification').classList.add('hidden');
+        }
+    </script>
+</body>
+
+</html>

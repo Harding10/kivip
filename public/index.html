@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JH - Accueil</title>
+    <base target="_self">
+    <link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsGZkDW8VY8zrihG7x2qUHj6SZJeOTUvgsBw&s"
+        type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@preline/preline@2.0.0/dist/preline.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF9900',
+                        secondary: '#F68B1E',
+                        dark: '#1A1A1A',
+                        light: '#F5F5F5',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .deal-countdown {
+            background: linear-gradient(90deg, #FF9900 0%, #F68B1E 100%);
+        }
+
+        .flash-sale-badge {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero-slide {
+            display: none;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .hero-slide.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+    <!-- Top Banner -->
+    <div class="bg-primary text-white text-sm py-1 px-4 text-center">
+        Livraison gratuite pour les commandes supérieures à 200 000 FCFA
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-white dark:bg-dark shadow-sm">
+        <div class="container mx-auto px-4">
+            <!-- Top Header -->
+            <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-700">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="#" class="text-2xl font-bold text-primary">J<span class="text-secondary">H</span></a>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="hidden md:flex flex-1 mx-8">
+                    <form class="relative w-full">
+                        <input id="search-input" type="text"
+                            placeholder="Rechercher des produits, marques et catégories..."
+                            class="w-full py-2 px-4 pr-12 border border-gray-300 dark:border-gray-600 rounded-full focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-800" />
+
+                        <button id="search-button"
+                            class="absolute right-0 top-0 h-full px-4 bg-primary text-white rounded-r-full hover:bg-secondary transition-colors duration-300">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+
+
+                <!-- User Actions -->
+                <div class="flex items-center space-x-4">
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:inline"></i>
+                    </button>
+                    <a href="compte.html" class="flex flex-col items-center text-xs">
+                        <i class="fas fa-user text-xl"></i>
+                        <span>Compte</span>
+                    </a>
+                    <a href="panier.html" class="flex flex-col items-center text-xs relative">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span>Panier</span>
+                        <span id="cart-count"
+                            class="absolute -top-2 -right-2 bg-primary text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Categories & Navigation -->
+            <nav class="py-3 flex items-center justify-between">
+                <!-- All Categories -->
+                <div class="relative group">
+                    <button class="flex items-center bg-primary text-white px-4 py-2 rounded-md">
+                        <i class="fas fa-bars mr-2"></i>
+                        <span>Toutes les catégories</span>
+                    </button>
+                    <!-- Mega Menu -->
+                    <div
+                        class="absolute left-0 mt-2 w-64 bg-white dark:bg-gray-800 shadow-lg rounded-md p-4 hidden group-hover:block z-50">
+                        <ul class="space-y-2">
+                            <li><a href="smartphone.html"
+                                    class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"><i
+                                        class="fas fa-mobile-alt mr-3 text-primary"></i> Appareils mobiles</a></li>
+                            <li><a href="laptop.html"
+                                    class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"><i
+                                        class="fa-solid fa-laptop mr-3 text-primary"></i> Informatique</a></li>
+                            <li><a href="tv.html"
+                                    class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"><i
+                                        class="fa-solid fa-tv mr-3 text-primary"></i> TV</a></li>
+                            <li><a href="electronique.html"
+                                    class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"><i
+                                        class="fa-solid fa-plug-circle-plus mr-3 text-primary"></i> Électroniques</a>
+                            </li>
+                            <li><a href="gaming.html"
+                                    class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"><i
+                                        class="fas fa-gamepad mr-3 text-primary"></i> Jeux vidéo</a></li>
+                            <li><a href="appliance.html"
+                                    class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"><i
+                                        class="fa-solid fa-fire-burner mr-3 text-primary"></i> Électroménager</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Main Nav -->
+                <div class="hidden md:flex space-x-6">
+                    <a href="#" class="font-medium hover:text-primary">Accueil</a>
+                    <a href="#" class="font-medium hover:text-primary">Ventes Flash</a>
+                    <a href="#" class="font-medium hover:text-primary">Nouveautés</a>
+                    <a href="#" class="font-medium hover:text-primary">Aide</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-button"
+                    class="md:hidden p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu"
+            class="hidden md:hidden bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+            <div class="container mx-auto px-4 py-3">
+                <div class="mb-4">
+                    <input type="text" placeholder="Rechercher..."
+                        class="w-full py-2 px-4 border border-gray-300 dark:border-gray-600 rounded-full focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700">
+                </div>
+                <ul class="space-y-3">
+                    <li><a href="smartphone.html" class="block py-2 font-medium"> Appareils mobiles</a></li>
+                    <li><a href="#" class="block py-2 font-medium">Ventes Flash</a></li>
+                    <li><a href="#" class="block py-2 font-medium">Nouveautés</a></li>
+                    <li><a href="#" class="block py-2 font-medium">Catégories</a></li>
+                    <li><a href="#" class="block py-2 font-medium">Mon Compte</a></li>
+                    <li><a href="#" class="block py-2 font-medium">Aide</a></li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <script>
+        // Fonction pour mettre à jour le compteur du panier
+        function updateCartCount() {
+            const cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+            const count = cartItems.reduce((total, item) => total + item.quantity, 0);
+            const cartCount = document.getElementById('cart-count');
+            if (cartCount) {
+                cartCount.textContent = count;
+                // Masquer le compteur si le panier est vide
+                cartCount.style.display = count > 0 ? 'flex' : 'none';
+            }
+        }
+
+        // Mettre à jour le compteur au chargement de la page
+        document.addEventListener('DOMContentLoaded', updateCartCount);
+
+        // Écouter les changements dans le localStorage
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'cart') {
+                updateCartCount();
+            }
+        });
+
+        // Mettre à jour le compteur toutes les 2 secondes pour être sûr
+        setInterval(updateCartCount, 2000);
+    </script>
+
+    <main class="container mx-auto px-4 py-6">
+        <!-- Hero Slider -->
+        <div class="relative rounded-xl overflow-hidden mb-8">
+            <div class="flex">
+                <!-- Slide 1 -->
+                <div class="hero-slide w-full h-64 md:h-96 flex items-center justify-center text-white relative">
+                    <img src="img.gif" alt="Grande Vente" class="absolute inset-0 w-full h-full object-cover">
+
+                </div>
+
+            </div>
+            <div class="absolute bottom-4 left-0 right-0 flex justify-center space-x-2">
+                <button class="hero-slider-dot w-3 h-3 rounded-full bg-white bg-opacity-50"></button>
+                <button class="hero-slider-dot w-3 h-3 rounded-full bg-white"></button>
+                <button class="hero-slider-dot w-3 h-3 rounded-full bg-white bg-opacity-50"></button>
+            </div>
+        </div>
+
+        <!-- Categories Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
+            <a href="smartphones.html"
+                class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-sm hover:shadow-md transition-all">
+                <div
+                    class="w-12 h-12 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <i class="fas fa-mobile-alt text-primary text-xl"></i>
+                </div>
+                <span class="text-sm font-medium"> Appareils mobiles</span>
+            </a>
+            <a href="laptop.html"
+                class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-sm hover:shadow-md transition-all">
+                <div
+                    class="w-12 h-12 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <i class="fa-solid fa-laptop  text-primary text-xl"></i>
+                </div>
+                <span class="text-sm font-medium">Informatique</span>
+            </a>
+            <a href="tv.html"
+                class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-sm hover:shadow-md transition-all">
+                <div
+                    class="w-12 h-12 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <i class="fa-solid fa-tv text-primary text-xl"></i>
+                </div>
+                <span class="text-sm font-medium">TV </span>
+            </a>
+            <a href="electronique.html"
+                class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-sm hover:shadow-md transition-all">
+                <div
+                    class="w-12 h-12 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <i class="fa-solid fa-plug-circle-plus  text-primary text-xl"></i>
+                </div>
+                <span class="text-sm font-medium">Électroniques</span>
+            </a>
+            <a href="gaming.html"
+                class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-sm hover:shadow-md transition-all">
+                <div
+                    class="w-12 h-12 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <i class="fas fa-gamepad text-primary text-xl"></i>
+                </div>
+                <span class="text-sm font-medium"> Jeux vidéo</span>
+            </a>
+            <a href="appliance.html"
+                class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-sm hover:shadow-md transition-all">
+                <div
+                    class="w-12 h-12 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <i class="fa-solid fa-fire-burner text-primary text-xl"></i>
+                </div>
+                <span class="text-sm font-medium">Électroménager</span>
+            </a>
+        </div>
+
+        <!-- Flash Sale -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 mb-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                <div class="flex items-center mb-4 md:mb-0">
+                    <h2 class="text-xl font-bold mr-4">Vente Flash</h2>
+                    <div class="deal-countdown text-white text-sm font-bold px-3 py-1 rounded-md flex items-center">
+                        <i class="fas fa-bolt mr-2"></i>
+                        <span>Fin dans: 222:45:32</span>
+                    </div>
+                </div>
+                <a href="#" class="text-primary font-medium flex items-center">
+                    Voir tout <i class="fas fa-chevron-right ml-2 text-sm"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <!-- Product 1 -->
+                <div
+                    class="product-card bg-white dark:bg-gray-700 rounded-lg overflow-hidden shadow-sm transition-all duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c21hcnRwaG9uZXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60"
+                            alt="Smartphone" class="w-full h-40 object-contain p-4">
+                        <div
+                            class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded flash-sale-badge">
+                            -25%
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-medium mb-1 truncate">Samsung Galaxy S21 Ultra 5G</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(128)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-bold">450 000 FCFA</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 line-through ml-2">600 000 FCFA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div
+                    class="product-card bg-white dark:bg-gray-700 rounded-lg overflow-hidden shadow-sm transition-all duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bGFwdG9wfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60"
+                            alt="Laptop" class="w-full h-40 object-contain p-4">
+                        <div
+                            class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded flash-sale-badge">
+                            -15%
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-medium mb-1 truncate">HP Pavilion 15-dk2000</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(76)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-bold">625 000 FCFA</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 line-through ml-2">735 000 FCFA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div
+                    class="product-card bg-white dark:bg-gray-700 rounded-lg overflow-hidden shadow-sm transition-all duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cHJvZHVjdHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60"
+                            alt="Smart Watch" class="w-full h-40 object-contain p-4">
+                        <div
+                            class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded flash-sale-badge">
+                            -30%
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-medium mb-1 truncate">Montre Intelligente Amazfit Bip U</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(215)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-bold">85 000 FCFA</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 line-through ml-2">120 000 FCFA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 4 -->
+                <div
+                    class="product-card bg-white dark:bg-gray-700 rounded-lg overflow-hidden shadow-sm transition-all duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTh8fHByb2R1Y3R8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60"
+                            alt="Headphones" class="w-full h-40 object-contain p-4">
+                        <div
+                            class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded flash-sale-badge">
+                            -40%
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-medium mb-1 truncate">Casque Bluetooth Sony WH-1000XM4</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(342)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-bold">210 000 FCFA</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 line-through ml-2">350 000 FCFA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 5 -->
+                <div
+                    class="product-card bg-white dark:bg-gray-700 rounded-lg overflow-hidden shadow-sm transition-all duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8c2hvZXN8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60"
+                            alt="Shoes" class="w-full h-40 object-contain p-4">
+                        <div
+                            class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded flash-sale-badge">
+                            -20%
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-medium mb-1 truncate">Chaussures de Sport Nike Air Max</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(89)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-bold">65 000 FCFA</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 line-through ml-2">81 000 FCFA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 6 -->
+                <div
+                    class="product-card bg-white dark:bg-gray-700 rounded-lg overflow-hidden shadow-sm transition-all duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1560343090-f0409e92791a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c2hpcnR8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60"
+                            alt="Shirt" class="w-full h-40 object-contain p-4">
+                        <div
+                            class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded flash-sale-badge">
+                            -50%
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-medium mb-1 truncate">Chemise Homme Slim Fit</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(42)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-bold">12 500 FCFA</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 line-through ml-2">25 000 FCFA</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Deals -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 mb-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                <div class="flex items-center mb-4 md:mb-0">
+                    <h2 class="text-xl font-bold mr-4">Offres du Jour</h2>
+                    <div class="deal-countdown text-white text-sm font-bold px-3 py-1 rounded-md flex items-center">
+                        <i class="fas fa-clock mr-2"></i>
+                        <span>Fin dans: 23:15:42</span>
+                    </div>
+                </div>
+                <a href="#" class="text-primary font-medium flex items-center">
+                    Voir tout <i class="fas fa-chevron-right ml-2 text-sm"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Deal 1 -->
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden flex flex-col md:flex-row">
+                    <div class="md:w-1/3 p-4 flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1546054454-aa26e2b734c7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8a2V0dGxlfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60"
+                            alt="Kitchen Set" class="h-40 object-contain">
+                    </div>
+                    <div class="md:w-2/3 p-4">
+                        <h3 class="font-medium mb-2">Ensemble de Casseroles en Acier Inoxydable</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(56)</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="text-primary font-bold text-lg">75 000 FCFA</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 line-through ml-2">120 000 FCFA</span>
+                        </div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2 mb-2">
+                            <div class="bg-primary h-2 rounded-full" style="width: 65%"></div>
+                        </div>
+                        <p class="text-xs text-gray-500 dark:text-gray-300">65% vendu (reste 12)</p>
+                    </div>
+                </div>
+
+                <!-- Deal 2 -->
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden flex flex-col md:flex-row">
+                    <div class="md:w-1/3 p-4 flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1592155931584-901ac15763e3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8cHJpbnRlcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60"
+                            alt="Printer" class="h-40 object-contain">
+                    </div>
+                    <div class="md:w-2/3 p-4">
+                        <h3 class="font-medium mb-2">Imprimante Multifonction HP Deskjet 3776</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(34)</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="text-primary font-bold text-lg">125 000 FCFA</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 line-through ml-2">175 000 FCFA</span>
+                        </div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2 mb-2">
+                            <div class="bg-primary h-2 rounded-full" style="width: 45%"></div>
+                        </div>
+                        <p class="text-xs text-gray-500 dark:text-gray-300">45% vendu (reste 8)</p>
+                    </div>
+                </div>
+
+                <!-- Deal 3 -->
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden flex flex-col md:flex-row">
+                    <div class="md:w-1/3 p-4 flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1605000797499-95a51c5269ae?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZmFybWluZ3xlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60"
+                            alt="Generator" class="h-40 object-contain">
+                    </div>
+                    <div class="md:w-2/3 p-4">
+                        <h3 class="font-medium mb-2">Groupe Électrogène 5.5KVA</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(128)</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="text-primary font-bold text-lg">450 000 FCFA</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 line-through ml-2">550 000 FCFA</span>
+                        </div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2 mb-2">
+                            <div class="bg-primary h-2 rounded-full" style="width: 80%"></div>
+                        </div>
+                        <p class="text-xs text-gray-500 dark:text-gray-300">80% vendu (reste 3)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Categories -->
+        <div class="mb-8">
+            <h2 class="text-xl font-bold mb-6">Catégories Populaires</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                <a href="#"
+                    class="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm hover:shadow-md transition-all flex items-center">
+                    <div class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-mobile-alt text-primary"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-medium">Téléphones</h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-300">1,245 produits</p>
+                    </div>
+                </a>
+                <a href="#"
+                    class="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm hover:shadow-md transition-all flex items-center">
+                    <div class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-laptop text-primary"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-medium">Informatique</h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-300">876 produits</p>
+                    </div>
+                </a>
+                <a href="#"
+                    class="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm hover:shadow-md transition-all flex items-center">
+                    <div class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-tshirt text-primary"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-medium">TV</h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-300">2,345 produits</p>
+                    </div>
+                </a>
+                <a href="#"
+                    class="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm hover:shadow-md transition-all flex items-center">
+                    <div class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-gamepad text-primary text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-medium">Jeux vidéo</h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-300">1,567 produits</p>
+                    </div>
+                </a>
+                <a href="#"
+                    class="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm hover:shadow-md transition-all flex items-center">
+                    <div class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mr-3">
+                        <i class="fa-solid fa-fire-burner text-primary text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-medium">Électroménager</h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-300">3,210 produits</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Featured Brands -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold">Marques Populaires</h2>
+                <a href="#" class="text-primary font-medium flex items-center">
+                    Voir tout <i class="fas fa-chevron-right ml-2 text-sm"></i>
+                </a>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <a href="#"
+                    class="bg-white dark:bg-gray-800 rounded-lg p-4 flex items-center justify-center shadow-sm hover:shadow-md transition-all">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Samsung_Logo.svg/1024px-Samsung_Logo.svg.png"
+                        alt="Samsung" class="h-8 object-contain">
+                </a>
+                <a href="#"
+                    class="bg-white dark:bg-gray-800 rounded-lg p-4 flex items-center justify-center shadow-sm hover:shadow-md transition-all">
+                    <img src="https://kreafolk.com/cdn/shop/articles/lg-logo-design-history-and-evolution-kreafolk_03aeb70a-1702-4330-a3d7-91c344688e97.jpg?crop=center&height=1200&v=1717725016&width=1200"
+                        alt="LG" class="h-8 object-contain">
+                </a>
+                <a href="#"
+                    class="bg-white dark:bg-gray-800 rounded-lg p-4 flex items-center justify-center shadow-sm hover:shadow-md transition-all">
+                    <img src="https://brands.home-assistant.io/_/xiaomi_tv//logo.png" alt="Xiaomi"
+                        class="h-8 object-contain">
+                </a>
+                <a href="#"
+                    class="bg-white dark:bg-gray-800 rounded-lg p-4 flex items-center justify-center shadow-sm hover:shadow-md transition-all">
+                    <img src="https://1000logos.net/wp-content/uploads/2020/08/TCL-Logo-2000.png" alt="TCL"
+                        class="h-8 object-contain">
+                </a>
+                <a href="#"
+                    class="bg-white dark:bg-gray-800 rounded-lg p-4 flex items-center justify-center shadow-sm hover:shadow-md transition-all">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/TOSHIBA_Logo.png/1200px-TOSHIBA_Logo.png"
+                        alt="Toshiba" class="h-8 object-contain">
+                </a>
+                <a href="#"
+                    class="bg-white dark:bg-gray-800 rounded-lg p-4 flex items-center justify-center shadow-sm hover:shadow-md transition-all">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Hisense.svg/2560px-Hisense.svg.png"
+                        alt="Hisense" class="h-8 object-contain"></a>
+            </div>
+        </div>
+
+        <!-- New Arrivals -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold">Nouveautés</h2>
+                <a href="#" class="text-primary font-medium flex items-center">
+                    Voir tout <i class="fas fa-chevron-right ml-2 text-sm"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <!-- Product 1 -->
+                <div
+                    class="product-card bg-white dark:bg-gray-700 rounded-lg overflow-hidden shadow-sm transition-all duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8c2hvZXN8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60"
+                            alt="Shoes" class="w-full h-40 object-contain p-4">
+                        <div class="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">
+                            Nouveau
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-medium mb-1 truncate">Chaussures de Running Adidas</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(24)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-bold">55 000 FCFA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div
+                    class="product-card bg-white dark:bg-gray-700 rounded-lg overflow-hidden shadow-sm transition-all duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c2hvZXN8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60"
+                            alt="Shoes" class="w-full h-40 object-contain p-4">
+                        <div class="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">
+                            Nouveau
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-medium mb-1 truncate">Baskets Nike Air Jordan</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(42)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-bold">95 000 FCFA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div
+                    class="product-card bg-white dark:bg-gray-700 rounded-lg overflow-hidden shadow-sm transition-all duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8cHJvZHVjdHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60"
+                            alt="Camera" class="w-full h-40 object-contain p-4">
+                        <div class="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">
+                            Nouveau
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-medium mb-1 truncate">Appareil Photo Canon EOS 2000D</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(18)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-bold">325 000 FCFA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 4 -->
+                <div
+                    class="product-card bg-white dark:bg-gray-700 rounded-lg overflow-hidden shadow-sm transition-all duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1585386959984-a4155224a1ad?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8cHJvZHVjdHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60"
+                            alt="Perfume" class="w-full h-40 object-contain p-4">
+                        <div class="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">
+                            Nouveau
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-medium mb-1 truncate">Parfum Chanel N°5 100ml</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(31)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-bold">75 000 FCFA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 5 -->
+                <div
+                    class="product-card bg-white dark:bg-gray-700 rounded-lg overflow-hidden shadow-sm transition-all duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8cHJvZHVjdHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60"
+                            alt="Headphones" class="w-full h-40 object-contain p-4">
+                        <div class="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">
+                            Nouveau
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-medium mb-1 truncate">Écouteurs Sans Fil Bluetooth</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-xs text-gray-500 dark:text-gray-300 ml-1">(12)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-primary font-bold">35 000 FCFA</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- App Download Banner -->
+        <div class="bg-gradient-to-r from-primary to-secondary rounded-xl p-6 mb-8 text-white">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-6 md:mb-0">
+                    <h2 class="text-2xl font-bold mb-3">Téléchargez Notre Application</h2>
+                    <p class="mb-4">Obtenez 10% de réduction sur votre première commande et profitez d'offres exclusives
+                    </p>
+                    <div class="flex space-x-3">
+                        <a href="#"
+                            class="bg-black bg-opacity-20 hover:bg-opacity-30 rounded-lg px-4 py-2 flex items-center">
+                            <i class="fab fa-apple text-2xl mr-2"></i>
+                            <div class="text-xs">
+                                <div>Télécharger sur</div>
+                                <div class="font-bold">App Store</div>
+                            </div>
+                        </a>
+                        <a href="#"
+                            class="bg-black bg-opacity-20 hover:bg-opacity-30 rounded-lg px-4 py-2 flex items-center">
+                            <i class="fab fa-google-play text-2xl mr-2"></i>
+                            <div class="text-xs">
+                                <div>Disponible sur</div>
+                                <div class="font-bold">Google Play</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <img src="https://cdn.pixabay.com/photo/2017/01/22/12/07/imac-1999636_1280.png" alt="App Screenshot"
+                        class="h-48 object-contain">
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Reviews -->
+        <div class="mb-8">
+            <h2 class="text-xl font-bold mb-6">Avis des Clients</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Review 1 -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                    <div class="flex items-center mb-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xl font-bold mr-4">
+                            AK</div>
+                        <div>
+                            <h4 class="font-medium">Amara Koné</h4>
+                            <div class="flex text-yellow-400 text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300">"J'ai reçu mon colis rapidement et en parfait état. Le
+                        produit correspond parfaitement à la description. Je recommande JH pour vos achats en ligne."
+                    </p>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                    <div class="flex items-center mb-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xl font-bold mr-4">
+                            JD</div>
+                        <div>
+                            <h4 class="font-medium">Jean Diallo</h4>
+                            <div class="flex text-yellow-400 text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300">"Service client réactif et professionnel. J'ai eu un
+                        petit problème avec ma commande qui a été résolu rapidement. Bonne expérience globale."</p>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                    <div class="flex items-center mb-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xl font-bold mr-4">
+                            FT</div>
+                        <div>
+                            <h4 class="font-medium">Fatou Traoré</h4>
+                            <div class="flex text-yellow-400 text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300">"Large choix de produits et prix compétitifs. La
+                        livraison a pris un peu plus de temps que prévu mais le produit est de bonne qualité. Je referai
+                        des achats ici."</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+  
+  <footer class="bg-gray-800 text-gray-300 pt-12 pb-6">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+        <!-- About -->
+        <div>
+          <h3 class="text-white text-lg font-bold mb-4">JH</h3>
+          <p class="mb-4">La première marketplace panafricaine connectant les acheteurs et les vendeurs à travers le
+            continent.</p>
+          <div class="flex space-x-4">
+            <a href="#" class="w-8 h-8 rounded-full bg-gray-700 hover:bg-primary flex items-center justify-center">
+              <i class="fab fa-facebook-f"></i>
+            </a>
+            <a href="#" class="w-8 h-8 rounded-full bg-gray-700 hover:bg-primary flex items-center justify-center">
+              <i class="fab fa-twitter"></i>
+            </a>
+            <a href="#" class="w-8 h-8 rounded-full bg-gray-700 hover:bg-primary flex items-center justify-center">
+              <i class="fab fa-instagram"></i>
+            </a>
+            <a href="#" class="w-8 h-8 rounded-full bg-gray-700 hover:bg-primary flex items-center justify-center">
+              <i class="fab fa-youtube"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h3 class="text-white text-lg font-bold mb-4">Liens Rapides</h3>
+          <ul class="space-y-2">
+            <li><a href="index.html" class="hover:text-white">Accueil</a></li>
+            <li><a href="#" class="hover:text-white">À propos de nous</a></li>
+            <li><a href="tv.html" class="hover:text-white">TV</a></li>
+            <li><a href="#" class="hover:text-white">Blog</a></li>
+            <li><a href="#" class="hover:text-white">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Customer Service -->
+        <div>
+          <h3 class="text-white text-lg font-bold mb-4">Service Client</h3>
+          <ul class="space-y-2">
+            <li><a href="#" class="hover:text-white">Centre d'aide</a></li>
+            <li><a href="#" class="hover:text-white">Comment acheter</a></li>
+            <li><a href="#" class="hover:text-white">Retours & Remboursements</a></li>
+            <li><a href="#" class="hover:text-white">Livraison & Expédition</a></li>
+            <li><a href="#" class="hover:text-white">Politique de confidentialité</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact -->
+        <div>
+          <h3 class="text-white text-lg font-bold mb-4">Contactez-nous</h3>
+          <address class="not-italic">
+            <p class="mb-2"><i class="fas fa-map-marker-alt mr-2"></i> Abidjan, Plateau, Côte d'Ivoire</p>
+            <p class="mb-2"><i class="fas fa-phone-alt mr-2"></i> +225 01 42 00 32 84</p>
+            <p class="mb-2"><i class="fas fa-envelope mr-2"></i> behdegryjeremieharding@gail.com</p>
+          </address>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-700 pt-6 flex flex-col md:flex-row justify-between items-center">
+        <p>© 2025 JH. Tous droits réservés.</p>
+        <div class="flex space-x-6 mt-4 md:mt-0">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/MasterCard_Logo.svg/2560px-MasterCard_Logo.svg.png"
+            alt="Mastercard" class="h-8" />
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png"
+            alt="Visa" class="h-8" />
+          <img
+            src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOEAAADhCAMAAAAJbSJIAAABIFBMVEUdyP8BAgL+/v70fyAAAAAAzP/qhT31fhsezP8dyv8ezv8e0P/6giH9hCH3gSD8/Pwas+Qcv/T8ewD09PQbu+4JO0sHMD0Se50Zq9oUhqvLy8sGKjXi4uIINEMbt+oVkLgNWXIqKiq6uroPZICEhITT09MXncjsex8pFgZvb28EHCTs7OwQbYsLS2AFIy0YpdIDFBoXFxecnZ2tra1PT0/edB1HJQqdUhV1PRAUCwO6YRleMQ2CRBHLahs5OTliYmKVlZUdHR1TKwvSbRwxGgcMUWepWRciEwYDDxNDQ0M1NjaHiIhqampSU1MnJydCIwltOQ9OudnYagCFYUSSp6TMkF+1moHqgiuioZPhhjlrtMm7l3Z7r7vaiUe+gFrVjFMvTAXiAAAKrElEQVR4nO2d+VsbNxPHfQxltV5sjLkN2OEyJJwBBzA4TSAkhLZJ0yZN7/f//y/e1a4Na2mkPaDVbB99f9zIPPvJSBppNJotFKysrKysrKysrKysrKysrKysrKysrKysrHAxx3UroVzHMf02jy3G3Mp0a649M9vcay7v7rT23YrLTL/V44m59c02CFqeW2HOfwPScSd3AqZiRMGDmVbhP2BIVpnfFegilE8XWN5HpFtvK/iGjK1cm5E5LQ3fgHG37pp+z8xyCm09Xwh5s5lXRGdlNgEgt+NcxfS7ZpI7H9NDI4hrlRwORg6YiC9AbLPcIbLJm8SAHHEnb2OR1fdSAHLEhXyNRcZmUgFyxP1c+f7KXEpAH/GgnqOh6Ewmn2XuEds5Goqp+2hACJu56aduK4MJfcRmXlwGKzSzAPqIrZwY0clmQp/waU48hpvRhHwk5qKbsvmMgD7ibi6M6K5lJ4SVPBjRfSoRilEa1UPIxVzDpD2FT/LkEHv4WkbMg9d3FiSW9aVaY/VQiLVt+w8Xn4ht93KwdKu0R98a4HmJ69mIwWA9eNg4FBvnYCA6wooN3pdCHUWeQ3HwcFE0In1/waYPBMKjAUwjYkR4NXhYKgqt58gPRCZuK2BxwFJ7GSEcYpeOhdZr5AmdfbHf3RHeYoTvBcIZ8u7ClabSYYeMTjWDicbHFi0O9Al3RMLDWgizHp1poBE+fC65lgL1qcZtS17824BlddRbHNfCqVRqPU+ckBVm5aXY7dHG4rbYHT/4D9flxRz5dRsrKFagyBoUX60uEJ9MWT3j7veOkLq7kJxFasIZ4ltEad0tEcTYGG6IE7q6UHAkT0HThvjuonKtO9K+vOh3u93+xQs1I1B3FxXFgYyPtHXSrXpVLq/aPTlTpi8Q311UsPf2Yc4uria8anmoqjfRP8UhibsL2VkEg+6815m4xxtATnR658iYJOEumONWXHTp4TsLYeny5vyi1/FEvFCe1+ldnG8JvyAQUXQKrbXrnXksD8ZpiRZ5UZ6o4nyBIX1LioTLxsdhZf8g6FzXddmMsrOAra6nBPTN2C+K/ycH04YRK4NTCYDlFQkRcRZw1p9QAk68Rdark2YJfSsN3wkO5sVJobKMrbtPpGlmYMDyKbb2Nnvc7W/hIzt1ELKZGMPcoe/pu8hcU/X67+i5C2GuBP9tol2Krajc+InoLjzv6kdFY5OJJ6wuJMnwPJgIoqPKEgpcvuf7/GowgXqhL0Sbmo3sV6RjJX9KjRxNs03dqnTr9G2/26l2ur2Tc9WijbdcNheqwUzkT6n3XiPpzkK7hTK5u3CkKFPwRnuTw24lh6EyyCAhm1bNI/uDhZa7+wiEBt2FFOy9R2wFiKye9QR/9M8tGCNU5gEBzPEpVWXktITGTmccXUr6mj+lSqcyGQmvDRFqcywAdguOxlmkItwztH+SdkYCYnM6Q0Yi/qdIEvI44KR4KpMV0ZC7iA+F3khnFhkJDbmLWMLio8wzRXOnM3G99PFkyl08+EgiOeG1mamG1f81wllDk2nl4F9ChKeGlt4PSDpMSWgqM0oK9/5zhIbcReb87ei7x2x/B81Mnc6MBNqy4X24fckzMeOOSU3tLh5kRIDD7cWlIMFt4/n7mJulxoJRzmZWI/pWO2qU7rV4rA3V7BoLt8nBtqSA21E+OYNIaN40F6oRs0eTAq6WJDXeazbU5k5nWD3D/gGKSzKgr211VMTg6Ywzne7qZPC+OKAO0eRhvlOXbxvoARUW5PpWFb0zmirspIsZwl0KLaKamKw//JHZw3w2nQbxPqUb05IiyLxrNkMxTUe9S9VX6Agn3DOcSOskvqmtnmW0Q9F8qrCTtKPq+6i6n5q/WcKSOQ14LS5lZK2jhOZzv5KNxftbB2o18MN888nQScbi3eUfrV5hhBSqSCRwGoNLXTF6hqWcEMj94ogxHfXuVkWMkMUbHFAg9DuqPvp2dzMmRhtYeoD5ccilX4YDbCQjLL1ECA3nfg3FVjSIcFtLSCjPNXRKSEjXDaNv+V1CQMzr07k7o/aLyTtpqfRaJqTgLkIpZ1Q4TDaTcsnrGhruIpSrCIUP7qwlkngdmOd+0SHkBYXQpWWCFdtQ4kVLfjpD6WYJXuojxTAslW4lQiruIpCDZZkApACUByLAPJXJtMBTg7Hk5ydpCOWtPh13wYVlvMF2GsINyu6igGc/J9tXDCXvL6BNaDLFbv8WsUC+Wg3J58MMoZkGv2eRZiqVaitQcxfYEX/CveFQUsjN5OkMIuQ2UEpCeRdM66olQniYdOsUClmZ0nIXMuGTdITIFpFUIRd5HMLLdIRigQzjpzOCKlKSftx5RQLCGUqEcrFLOE5HiCzbgBAhk4Nuj0Fo+nQmImTV9vBeSspdYISJA21qQkLuAkmufbi3IHUzH0kBh+JDPT4pdyEVh3qMVRupQi7YrTx4looQOewmcjoTCI1ipNo91ZAUMEKFXPDiUCmCiXKJyJCQjLvACR8YxaB0OsPdofR6Rfg+DaEc9OZ/ggwhetcEXqchRBw+JZeP3jsESOMQ0SxFCgkZofAbUbqMPUny8VqR0qJGQZhiqmngp1fUCX9ITrhKnRC9/5vmhBRPFiY0DtF7e9rUWUGIvy+Smksn8RdMmE6DJtQEf8B8+t5AioKX8CFpN/0OB6Tj8dFVWzG5v1BkexNal6J7i2LyI0S51u6AkMzeQnX3EhLuERV3EqBJZ3+oqryTLCtKka9PKoohf/FhaMQka1M0DbpIyVnwyVSVFxWbyI5vDcMfU8o3kc8tBi9ZjB+J36sAb+h0Uk0JrHivr/D25JIx1IXa4gJSyluIxD6mhxVMDN8zZquPJeqHP6SVqaCukhXTT5V9lFgn1dViB11YsSFWL438jNJMyiV+QCf6rsrlKRYHHv6KUAZtKE2dLyViTUoTivyG1jzD5ehqlaOIDTVgEZZpjUIuXV0QwKJSS2h8ja4JdSORv/GxcNOy9kpbVMFUUTqt9DUF+bfJIh306IO+MbWJNJS+IB0A/PB8Y6lRe7a0ui1/U260Kal0qHvd10nG67AGTw4PsUrzo81hmeonV8PPAPNXPXvz4vLFx3c4pIx39uaj33xr8G/E8i5HxEv0AFyeXHUmuDpXb89ji+3Am4t+1+PNy93ej7y+MJ1QNyL3Gk6vqnfFu6ue173QTymX/bI3LLzPq+yfkFuQjmrs009C3e6q11XWtS7CWU9qPv4z1UHIxT5PIbXXkeL5AwOed5CvCkx9oTsM2S9T+PcB+nhM/AL/7sXUV6qIY3/ggPwbD1giwqnqmwnjRBHHflUB+lbsyal95+qPQoz/5hBEZL+rAX3EC9ELbnXUny4pT/0xZppHFvttXENYLr8bQQTo6T5dUp76nZwRxz7rTOgPxd4o4aW6j3KNf6VnxHG9CcveyBdzoK/po4ER/yRmRPan3oQ+4UmEEN7pTegb8QsxI459iTFhudqNfr/lRDsKefPxT7SM6HTiCMvlj5C8k5LrpuxTXCf1HcbpHSFAJ7b51C+kumn8MBwZiPAxtrU/EGnZ8PPUeJz4umaocy+2+fhfxAi/fhOrv9u7y83mXnN2pr0d3/qb/5EiLLCxBHIrQyVpTWoYWllZWVlZWVlZWVlZWVlZWVlZWVlZWVn9g/o/UFz1PAKkfksAAAAASUVORK5CYII="
+            alt="Wave" class="h-8" />
+          <img
+            src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOEAAADhCAMAAAAJbSJIAAAAjVBMVEX/eQD/////bwD/59v/dQD/dwD/cQD/+/b/5tj/hy3/cwD/nmL/omz/sHr/rXP/17z/9u7/8OT/jTn/hiX//vr/fAD/qm7/zqz/5dP/fw7/xqD/3Mb/7N7/pWX/wZb/toX/lEf/07b/m1f/izP/r37/l0//ghv/kD7/yqT/qGv/28L/vJD/omH/rX7/tokKyfbDAAAFCUlEQVR4nO2caX+iMBCHISWhpmvF+6putYfbrtvv//HWo1aOEAYZI/r7P2+LDY/JZIaQ6HkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDnSa2EEDq49H2cCynGr8PpqDV/E7fpqPsL/5v2TMhL3w4/atbzj7S8m1NUTT/B6NYUxaOfoiW425DlKfx/5MZVRtD3Z6zTTSCC90ZZxkrlOUilxo2uJzRNMj1E99MNYycGYr1oR2FZoqdJxzjnSbGaPG3+X3vaDDShfWES9P03tk5UqydjCxRaXvY2Aq/18/eIMO9nY3DPnPLtkAR/n+y3IXxO34d+DuMXDItGqnGIbvlkGqbVBDeKq2QvBqte8oKFOk3QH/EYBqtqgpsZIdFJUkfpC5q20ZY3RPkMxekxeGAe7yQ1yV5gSRsWQX9o73wiwbqyoB/Gyg/p9bIX5E8Z+UN0wyvLTCNaliaoPB4jMTD1SW5mswr6Y466TQZtBsM/x+Gk/hj+3ns336ttiG5mKJYwlO+ZeeEEYlOCGJkuWBpzt6lUO9Lrs5TeshHaWiFyFzO8M13wYDK0D1F/zZPvefrwJMOcUu1Ak2Ui3cASh6cY2mPQf+QS9NTwMoYFQ/SR77kiWF7EsECQbYjubsk4+Z3ZsGCIsgp6suve0J4m/AHz+oX6cG3oLgYPDQ4MpeQZDV2liRi6UTEWSxk6SxNxpHiZjPJWY5gNC4YodwweHZVQxgVDteA1LEoT5xLcWxqgPVzRDS8Qg3Zn4tMj2bAgBgfOBTXx8Zhq6DxNFAkq6vM/0dBlqUYSpC9w0AwvkiZsguQeJBo6LtWKBakxSDWsXQyWWoMjGF5rmiAb1i4GywxRiuHymmOQZGhfKnHfg6XXwQsNayZYIk1wGLov1QKroPFhuYph3Uq1yPg6tYJh3dJE2H3gNaxbmgi76herYd3SRPQSBKyGdSvVoo72WA3rlgfDhvZYDesWg1Fj+4zHaFi7GOzsXljyGdZuiL7s38iyGdatVAu734tlXIYfdRuiL4f1TibDgQhMnG9XcFGp1vnZNMBjOHz4ZWLZFbkbVisKEtIEq2EevfZccu24TAjqT1uzUTf24ui8hluaxG3FpQSJMejG0F9wK0ph78FOYtg4MPSHvPNs4eNSanusA0N/xhmLpFLNtWFU4hhDoSA5Tbg0tG8qLidIK9WcG065IrHwid5w0MCJYZvpzFOpNOHUMMrZcVsW057zWCuZGNwZGlei7mOG9wyGYZfFMHi2NtIwRrv5Q7GjH/bsSiRi2eFt37IXGWJwi+yb9tfE9uLrOYPhE88xBNtJEvMQzf1eYtu4WXZzTlgM9V+LYDZN/HxskL28nThRwrDpuMMySC253pQmfhBZg0SVpatvdWQ6PZofhplSLUF2rkndUOW5JmQq2nIN82Nwj069z00fSZZetZ2O6bNwJ5O3Jc9QqqU/ubYfK5delV5sF3zBdPSXWdAWg4eP9hcHR+NPA0jxcep0E84V29FY2TC1YCzVDArj1+Ho/nP+lnM/Wi3nn/dlmU4GHudSlJgaBKlDpPAnOgItyqN41xMNnRh2z7HSdTkyB4DzSrXrRSVrSFoMXheJcwjT99sT3M77k+/TeaP1Lf4ijLf7/YrVv6+vWf9Gf9VnR6C1PuNbHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAV8V/9MlSqod3KLQAAAAASUVORK5CYII="
+            alt="Orange Money" class="h-8" />
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WhatsApp Button -->
+  <a href="https://wa.me/2250142003284"
+    class="fixed bottom-6 right-6 bg-green-500 hover:bg-green-600 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg z-50"
+    target="_blank">
+    <i class="fab fa-whatsapp text-2xl"></i>
+  </a>
+
+
+    <script>
+        // Theme toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+
+        // Check for saved user preference or use system preference
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            html.classList.add('dark');
+        } else {
+            html.classList.remove('dark');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Prevent default anchor behavior
+        document.querySelectorAll('a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                if (this.getAttribute('href') === '#') {
+                    e.preventDefault();
+                }
+            });
+        });
+
+        // Hero Slider
+        const slides = document.querySelectorAll('.hero-slide');
+        const dots = document.querySelectorAll('.hero-slider-dot');
+        let currentSlide = 0;
+        const slideInterval = 5000; // Change slide every 5 seconds
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+                dots[i].classList.toggle('bg-white', i === index);
+                dots[i].classList.toggle('bg-opacity-50', i !== index);
+            });
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }
+
+        // Initialize the first slide
+        showSlide(currentSlide);
+
+        // Auto-slide
+        let autoSlide = setInterval(nextSlide, slideInterval);
+
+        // Manual slide navigation
+        dots.forEach((dot, i) => {
+            dot.addEventListener('click', () => {
+                clearInterval(autoSlide); // Stop auto-slide on manual interaction
+                currentSlide = i;
+                showSlide(currentSlide);
+                autoSlide = setInterval(nextSlide, slideInterval); // Restart auto-slide
+            });
+        });
+
+        // Countdown timer for flash sale (example)
+        function updateCountdown() {
+            const countdownElements = document.querySelectorAll('.deal-countdown span');
+            countdownElements.forEach(el => {
+                const text = el.textContent;
+                if (text.includes('Fin dans:')) {
+                    // This is where you would implement actual countdown logic
+                    // For demo purposes, we'll just keep the static time
+                }
+            });
+        }
+
+        // Initialize
+        updateCountdown();
+    </script>
+</body>
+
+</html>

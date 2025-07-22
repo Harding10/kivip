@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Compte - RPJtechelectro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF7B00',
+                        secondary: '#FF9500',
+                        dark: '#1A1A1A',
+                        success: '#10B981',
+                        danger: '#EF4444'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    <style>
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(-10px); }
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #FF7B00;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .notification {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 100;
+            max-width: 350px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .notification-success {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+        }
+        .notification-error {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            color: white;
+        }
+        .notification-info {
+            background: linear-gradient(135deg, #3B82F6, #2563EB);
+            color: white;
+        }
+        .notification-content {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+        }
+        .notification-icon {
+            font-size: 24px;
+            margin-right: 12px;
+        }
+        .notification-body {
+            flex: 1;
+        }
+        .notification-title {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        .notification-close {
+            cursor: pointer;
+            padding: 8px;
+            margin-left: 10px;
+        }
+        .account-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #f3f4f6;
+        }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1A1A1A;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .info-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+            display: block;
+        }
+        .info-value {
+            font-size: 1rem;
+            color: #1f2937;
+            padding: 0.5rem 0;
+        }
+        .order-card {
+            transition: all 0.3s ease;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+        }
+        .order-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .status-pending { background-color: #FEF3C7; color: #92400E; }
+        .status-shipped { background-color: #DBEAFE; color: #1E40AF; }
+        .status-delivered { background-color: #D1FAE5; color: #065F46; }
+        .status-cancelled { background-color: #FEE2E2; color: #B91C1C; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Notification Toast -->
+    <div id="notification" class="notification hidden">
+        <div class="notification-content" id="notification-content">
+            <div id="notification-icon" class="notification-icon"></div>
+            <div class="notification-body">
+                <h5 id="notification-title" class="notification-title"></h5>
+                <p id="notification-message" class="text-sm"></p>
+            </div>
+            <button onclick="hideNotification()" class="notification-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold text-primary">JH<span class="text-secondary">techelectro</span></a>
+            <div>
+                <button id="logout-btn" class="flex items-center space-x-2 text-gray-600 hover:text-primary font-medium transition-colors">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Déconnexion</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Profile Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Mon Compte</h1>
+                <p class="text-gray-600">Gérez vos informations personnelles et vos commandes</p>
+            </div>
+            <div class="mt-4 md:mt-0 flex space-x-3">
+                <button id="edit-info-btn" class="px-4 py-2 bg-white border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-colors">
+                    <i class="fas fa-user-edit mr-2"></i>Modifier profil
+                </button>
+                <button id="change-password-btn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-secondary transition-colors">
+                    <i class="fas fa-lock mr-2"></i>Mot de passe
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column - Personal Info -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Account Summary -->
+                <div class="account-card">
+                    <h2 class="section-title">Informations personnelles</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex items-center justify-center mb-4">
+                                <div class="bg-primary/10 p-5 rounded-full">
+                                    <i class="fas fa-user text-primary text-3xl"></i>
+                                </div>
+                            </div>
+                            <div class="text-center mb-6">
+                                <h3 class="text-xl font-bold" id="user-fullname"></h3>
+                                <p class="text-gray-600" id="user-email"></p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 gap-4">
+                            <div>
+                                <span class="info-label">Téléphone</span>
+                                <p class="info-value" id="user-phone"></p>
+                            </div>
+                            <div>
+                                <span class="info-label">Membre depuis</span>
+                                <p class="info-value" id="member-since"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="account-card">
+                    <h2 class="section-title">Statistiques</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center p-3 bg-orange-50 rounded-lg">
+                            <p class="text-2xl font-bold text-primary" id="total-orders">0</p>
+                            <p class="text-sm text-gray-600">Commandes</p>
+                        </div>
+                        <div class="text-center p-3 bg-orange-50 rounded-lg">
+                            <p class="text-2xl font-bold text-primary" id="pending-orders">0</p>
+                            <p class="text-sm text-gray-600">En attente</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Favoris -->
+                <div class="account-card">
+                    <h2 class="section-title">Mes Favoris</h2>
+                    <div id="favorites-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div id="no-favorites-message" class="text-center py-8">
+                            <div class="bg-orange-50 rounded-full p-4 inline-block mb-4">
+                                <i class="fas fa-heart text-2xl text-primary"></i>
+                            </div>
+                            <h3 class="text-lg font-medium mb-2">Aucun favori</h3>
+                            <p class="text-gray-600 mb-4">Vous n'avez pas encore ajouté de produits à vos favoris</p>
+                            <a href="index.html" class="inline-block bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary transition-colors">
+                                <i class="fas fa-shopping-bag mr-2"></i>Découvrir nos produits
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Main Content -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Edit Profile Section (Hidden by default) -->
+                <div id="edit-profile-section" class="account-card hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="section-title">Modifier mes informations</h2>
+                        <button id="cancel-edit-btn" class="text-sm text-gray-500 hover:text-primary">
+                            <i class="fas fa-times mr-1"></i>Annuler
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="info-label">Prénom</label>
+                            <input id="edit-firstname" type="text" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="info-label">Nom</label>
+                            <input id="edit-lastname" type="text" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="info-label">Téléphone</label>
+                            <input id="edit-phone" type="tel" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-gray-100 flex justify-end">
+                        <button id="save-info-btn" class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-secondary transition-colors">
+                            <span id="save-button-text">Enregistrer les modifications</span>
+                            <div id="save-spinner" class="loader hidden ml-2 inline-block"></div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Order History -->
+                <div class="account-card">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="section-title">Historique des commandes</h2>
+                        <div class="flex items-center space-x-4">
+                            <button id="restore-orders-btn" class="text-sm text-primary hover:text-secondary transition-colors hidden">
+                                <i class="fas fa-undo-alt mr-1"></i>
+                                <span id="hidden-orders-count">0</span> commande(s) masquée(s)
+                            </button>
+                            <div class="text-sm text-gray-500">
+                                <span id="orders-count">0</span> commande(s)
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="orders-container" class="space-y-4">
+                        <div id="no-orders-message" class="text-center py-12 hidden">
+                            <div class="bg-orange-50 rounded-full p-6 inline-block mb-4">
+                                <i class="fas fa-shopping-cart text-3xl text-primary"></i>
+                            </div>
+                            <h3 class="text-xl font-medium mb-2">Aucune commande trouvée</h3>
+                            <p class="text-gray-600 mb-6">Vous n'avez pas encore passé de commande.</p>
+                            <a href="principal.html" class="inline-block bg-primary text-white px-6 py-3 rounded-lg hover:bg-secondary transition-colors">
+                                <i class="fas fa-arrow-left mr-2"></i> Commencer vos achats
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Variables globales
+        let hiddenOrders = new Set();
+        
+    // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoqUYqBgsdcJ79sr0bUlu2uKr7jnrSm8M",
+            authDomain: "rpjr-c20fc.firebaseapp.com",
+            projectId: "rpjr-c20fc",
+            storageBucket: "rpjr-c20fc.appspot.com",
+            messagingSenderId: "888201883329",
+            appId: "1:888201883329:web:88bd104a15cc4575db2e40",
+            measurementId: "G-ZQZQQBGHN4"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Logout function
+        function logoutUser() {
+            const logoutBtn = document.getElementById('logout-btn');
+            const originalContent = logoutBtn.innerHTML;
+            
+            logoutBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Déconnexion...';
+            logoutBtn.disabled = true;
+
+            auth.signOut()
+                .then(() => {
+                    window.location.href = 'index.html';
+                })
+                .catch((error) => {
+                    console.error("Erreur de déconnexion:", error);
+                    showNotification('error', 'Erreur', 'La déconnexion a échoué');
+                    logoutBtn.innerHTML = originalContent;
+                    logoutBtn.disabled = false;
+                });
+        }
+
+        // Load user data
+        function loadUserData() {
+            const user = auth.currentUser;
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('user-email').textContent = user.email;
+            
+            // Format member since date
+            const memberSince = new Date(user.metadata.creationTime);
+            document.getElementById('member-since').textContent = memberSince.toLocaleDateString('fr-FR', {
+                year: 'numeric',
+                month: 'long'
+            });
+
+            db.collection('users').doc(user.uid).get()
+                .then(doc => {
+                    if (doc.exists) {
+                        const userData = doc.data();
+                        const fullName = `${userData.firstName || ''} ${userData.lastName || ''}`.trim() || 'Non renseigné';
+                        
+                        document.getElementById('user-fullname').textContent = fullName;
+                        document.getElementById('user-phone').textContent = userData.phone || 'Non renseigné';
+                        
+                        document.getElementById('edit-firstname').value = userData.firstName || '';
+                        document.getElementById('edit-lastname').value = userData.lastName || '';
+                        document.getElementById('edit-phone').value = userData.phone || '';
+                    }
+                })
+                .catch(error => {
+                    console.error("Erreur de chargement:", error);
+                    showNotification('error', 'Erreur', 'Impossible de charger les données');
+                });
+
+            loadUserOrders(user.uid);
+        }
+
+        // Load user orders
+        function loadUserOrders(userId) {
+            const ordersContainer = document.getElementById('orders-container');
+            const noOrdersMessage = document.getElementById('no-orders-message');
+            let totalOrders = 0;
+            let pendingOrders = 0;
+
+            db.collection('orders')
+                .where('userId', '==', userId)
+                .orderBy('createdAt', 'desc')
+                .onSnapshot(snapshot => {
+                    ordersContainer.innerHTML = '';
+                    totalOrders = snapshot.size;
+                    pendingOrders = 0;
+                    
+                    if (snapshot.empty) {
+                        noOrdersMessage.classList.remove('hidden');
+                        document.getElementById('orders-count').textContent = '0';
+                        document.getElementById('total-orders').textContent = '0';
+                        document.getElementById('pending-orders').textContent = '0';
+                        return;
+                    }
+
+                    noOrdersMessage.classList.add('hidden');
+                    document.getElementById('orders-count').textContent = totalOrders;
+                    document.getElementById('total-orders').textContent = totalOrders;
+                    
+                    snapshot.forEach(doc => {
+                        const order = doc.data();
+                        order.id = doc.id;
+                        if (order.status === 'pending') pendingOrders++;
+                        renderOrder(order);
+                    });
+                    
+                    document.getElementById('pending-orders').textContent = pendingOrders;
+                }, error => {
+                    console.error('Error loading orders:', error);
+                    showNotification('error', 'Erreur', 'Impossible de charger les commandes');
+                });
+        }
+
+        // Render order card
+        function renderOrder(order) {
+            const ordersContainer = document.getElementById('orders-container');
+            const statusText = {
+                'pending': 'En attente',
+                'shipped': 'Expédiée',
+                'delivered': 'Livrée',
+                'cancelled': 'Annulée'
+            }[order.status] || order.status;
+            const statusClass = {
+                'pending': 'status-pending',
+                'shipped': 'status-shipped',
+                'delivered': 'status-delivered',
+                'cancelled': 'status-cancelled'
+            }[order.status] || 'status-pending';
+
+            const orderDate = new Date(order.createdAt.toDate());
+            const formattedDate = orderDate.toLocaleDateString('fr-FR', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+            const formattedTime = orderDate.toLocaleTimeString('fr-FR', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const orderCard = document.createElement('div');
+            if (hiddenOrders.has(order.id)) {
+                return; // Ne pas afficher les commandes masquées
+            }
+            
+            orderCard.className = 'order-card';
+            orderCard.innerHTML = `
+                <div class="p-5">
+                    <div class="flex flex-col md:flex-row md:justify-between md:items-start mb-4 relative">
+                        <button class="hide-order-btn absolute top-0 right-0 text-gray-400 hover:text-red-500 transition-colors p-2"
+                                title="Masquer cette commande"
+                                data-id="${order.id}">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="mb-3 md:mb-0">
+                            <h3 class="text-lg font-bold text-gray-800">Commande #${order.id.substring(0, 8).toUpperCase()}</h3>
+                            <p class="text-sm text-gray-500">${formattedDate} à ${formattedTime}</p>
+                        </div>
+                        <div class="flex flex-col items-end pr-8">
+                            <p class="text-lg font-bold text-primary mb-2">${order.total.toLocaleString('fr-FR')} FCFA</p>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div class="bg-gray-50 p-3 rounded-lg">
+                            <h4 class="font-medium text-gray-700 mb-2 flex items-center text-sm">
+                                <i class="fas fa-truck mr-2 text-gray-500"></i>
+                                Livraison
+                            </h4>
+                            <p class="text-sm">${order.fullName}</p>
+                            <p class="text-sm">${order.address}, ${order.city}</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-3 rounded-lg">
+                            <h4 class="font-medium text-gray-700 mb-2 flex items-center text-sm">
+                                <i class="fas fa-phone mr-2 text-gray-500"></i>
+                                Contact
+                            </h4>
+                            <p class="text-sm">${order.phone}</p>
+                            <p class="text-sm">${order.email || ''}</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-3 rounded-lg">
+                            <h4 class="font-medium text-gray-700 mb-2 flex items-center text-sm">
+                                <i class="fas fa-shopping-bag mr-2 text-gray-500"></i>
+                                Produits (${order.items.length})
+                            </h4>
+                            <div class="flex items-center">
+                                ${order.items.slice(0, 3).map((item, index) => `
+                                    <img src="${item.image}" alt="${item.title}" 
+                                         class="h-8 w-8 object-contain rounded-full border border-gray-200 ${index > 0 ? '-ml-2' : ''}"
+                                         title="${item.title}">
+                                `).join('')}
+                                ${order.items.length > 3 ? `
+                                    <span class="text-xs bg-gray-200 rounded-full h-8 w-8 flex items-center justify-center -ml-2">
+                                        +${order.items.length - 3}
+                                    </span>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3 pt-3 border-t border-gray-100">
+                        ${order.status === 'pending' ? `
+                            <button class="cancel-order-btn px-4 py-2 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors" data-id="${order.id}">
+                                <i class="fas fa-times mr-2"></i>Annuler
+                            </button>
+                        ` : ''}
+                        <button class="view-details-btn px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-secondary transition-colors"
+                                data-id="${order.id}">
+                            <i class="fas fa-eye mr-2"></i>Détails
+                        </button>
+                    </div>
+                </div>
+            `;
+            ordersContainer.appendChild(orderCard);
+
+            // Add event listener for cancel button
+            const cancelBtn = orderCard.querySelector('.cancel-order-btn');
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', () => cancelOrder(order.id));
+            }
+
+            // Ajouter l'événement de masquage au nouveau bouton
+            const hideBtn = orderCard.querySelector('.hide-order-btn');
+            if (hideBtn) {
+                hideBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    hideOrder(order.id);
+                });
+            }
+
+            // Ajouter l'écouteur pour le bouton détails
+            const detailsBtn = orderCard.querySelector('.view-details-btn');
+            if (detailsBtn) {
+                detailsBtn.addEventListener('click', () => showOrderDetails(order));
+            }
+        }
+
+        // Cancel order
+        function cancelOrder(orderId) {
+            const cancelBtn = document.querySelector(`.cancel-order-btn[data-id="${orderId}"]`);
+            if (!cancelBtn) return;
+            
+            const originalContent = cancelBtn.innerHTML;
+            cancelBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Annulation...';
+            cancelBtn.disabled = true;
+
+            db.collection('orders').doc(orderId).update({
+                status: 'cancelled',
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            })
+                .then(() => {
+                    showNotification('success', 'Succès', 'Commande annulée avec succès');
+                })
+                .catch(error => {
+                    console.error('Error cancelling order:', error);
+                    showNotification('error', 'Erreur', 'Impossible d\'annuler la commande');
+                })
+                .finally(() => {
+                    cancelBtn.innerHTML = originalContent;
+                    cancelBtn.disabled = false;
+                });
+        }
+
+        // Toggle edit mode
+        function toggleEditMode() {
+            const editSection = document.getElementById('edit-profile-section');
+            const isEditing = !editSection.classList.contains('hidden');
+            
+            if (!isEditing) {
+                editSection.classList.remove('hidden');
+                document.getElementById('edit-info-btn').classList.add('hidden');
+            } else {
+                editSection.classList.add('hidden');
+                document.getElementById('edit-info-btn').classList.remove('hidden');
+            }
+        }
+
+        // Save user data
+        async function saveUserData() {
+            const user = auth.currentUser;
+            if (!user) return;
+
+            const newData = {
+                firstName: document.getElementById('edit-firstname').value,
+                lastName: document.getElementById('edit-lastname').value,
+                phone: document.getElementById('edit-phone').value,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            document.getElementById('save-spinner').classList.remove('hidden');
+            document.getElementById('save-button-text').textContent = 'Enregistrement...';
+            document.getElementById('save-info-btn').disabled = true;
+
+            try {
+                await db.collection('users').doc(user.uid).set(newData, { merge: true });
+                
+                // Update displayed values
+                const fullName = `${newData.firstName || ''} ${newData.lastName || ''}`.trim() || 'Non renseigné';
+                document.getElementById('user-fullname').textContent = fullName;
+                document.getElementById('user-phone').textContent = newData.phone || 'Non renseigné';
+                
+                showNotification('success', 'Succès', 'Vos informations ont été mises à jour');
+                toggleEditMode();
+            } catch (error) {
+                console.error("Erreur de mise à jour:", error);
+                showNotification('error', 'Erreur', 'Échec de la mise à jour du profil');
+            } finally {
+                document.getElementById('save-spinner').classList.add('hidden');
+                document.getElementById('save-button-text').textContent = 'Enregistrer les modifications';
+                document.getElementById('save-info-btn').disabled = false;
+            }
+        }
+
+        // Change password
+        function changePassword() {
+            const email = auth.currentUser.email;
+            auth.sendPasswordResetEmail(email)
+                .then(() => {
+                    showNotification('success', 'Email envoyé', 'Un lien de réinitialisation a été envoyé à votre adresse email');
+                })
+                .catch(error => {
+                    console.error("Erreur d'envoi:", error);
+                    showNotification('error', 'Erreur', 'Impossible d\'envoyer l\'email de réinitialisation');
+                });
+        }
+
+        // Show notification
+        function showNotification(type, title, message) {
+            const notification = document.getElementById('notification');
+            const content = document.getElementById('notification-content');
+            const icon = document.getElementById('notification-icon');
+            const titleElem = document.getElementById('notification-title');
+            const messageElem = document.getElementById('notification-message');
+
+            // Set notification style based on type
+            content.className = 'notification-content';
+            if (type === 'success') {
+                content.classList.add('notification-success');
+                icon.innerHTML = '<i class="fas fa-check-circle"></i>';
+            } else if (type === 'error') {
+                content.classList.add('notification-error');
+                icon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+            } else {
+                content.classList.add('notification-info');
+                icon.innerHTML = '<i class="fas fa-info-circle"></i>';
+            }
+
+            titleElem.textContent = title;
+            messageElem.textContent = message;
+            notification.classList.remove('hidden');
+
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 5000);
+        }
+
+        function hideNotification() {
+            document.getElementById('notification').classList.add('hidden');
+        }
+
+        // Afficher les détails d'une commande
+        function showOrderDetails(order) {
+            // Créer le contenu du modal
+            const modalHtml = `
+                <div id="order-details-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="bg-white rounded-lg w-full max-w-3xl mx-4 max-h-[90vh] overflow-y-auto">
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-6">
+                                <div>
+                                    <h2 class="text-2xl font-bold text-gray-800">Détails de la commande</h2>
+                                    <p class="text-gray-600">Commande #${order.id.substring(0, 8).toUpperCase()}</p>
+                                </div>
+                                <button onclick="closeOrderDetails()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                                    <i class="fas fa-times text-xl"></i>
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <h3 class="font-medium text-gray-700 mb-2">Informations de livraison</h3>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <p class="mb-2"><span class="font-medium">Nom :</span> ${order.fullName}</p>
+                                        <p class="mb-2"><span class="font-medium">Adresse :</span> ${order.address}</p>
+                                        <p class="mb-2"><span class="font-medium">Ville :</span> ${order.city}</p>
+                                        <p><span class="font-medium">Pays :</span> ${order.country}</p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h3 class="font-medium text-gray-700 mb-2">Informations de paiement</h3>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <p class="mb-2"><span class="font-medium">Méthode :</span> ${order.paymentMethod}</p>
+                                        <p class="mb-2"><span class="font-medium">Statut :</span> ${order.paymentStatus}</p>
+                                        <p class="text-lg font-bold text-primary">Total : ${order.total.toLocaleString('fr-FR')} FCFA</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h3 class="font-medium text-gray-700 mb-4">Produits commandés</h3>
+                                <div class="bg-gray-50 rounded-lg overflow-hidden">
+                                    <table class="w-full">
+                                        <thead>
+                                            <tr class="bg-gray-100">
+                                                <th class="px-4 py-3 text-left">Produit</th>
+                                                <th class="px-4 py-3 text-center">Quantité</th>
+                                                <th class="px-4 py-3 text-right">Prix</th>
+                                                <th class="px-4 py-3 text-right">Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${order.items.map(item => `
+                                                <tr class="border-t border-gray-200">
+                                                    <td class="px-4 py-3">
+                                                        <div class="flex items-center">
+                                                            <img src="${item.image}" alt="${item.title}" class="h-12 w-12 object-contain rounded-lg mr-3">
+                                                            <div>
+                                                                <p class="font-medium">${item.title}</p>
+                                                                <p class="text-sm text-gray-500">${item.brand}</p>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-4 py-3 text-center">${item.quantity}</td>
+                                                    <td class="px-4 py-3 text-right">${item.price.toLocaleString('fr-FR')} FCFA</td>
+                                                    <td class="px-4 py-3 text-right">${(item.price * item.quantity).toLocaleString('fr-FR')} FCFA</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="border-t-2 border-gray-200 font-bold">
+                                                <td colspan="3" class="px-4 py-3 text-right">Total</td>
+                                                <td class="px-4 py-3 text-right text-primary">${order.total.toLocaleString('fr-FR')} FCFA</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Ajouter le modal au body
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+            // Empêcher le défilement du body
+            document.body.style.overflow = 'hidden';
+
+            // Ajouter un écouteur pour fermer le modal en cliquant à l'extérieur
+            document.getElementById('order-details-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'order-details-modal') {
+                    closeOrderDetails();
+                }
+            });
+        }
+
+        // Fermer le modal des détails
+        function closeOrderDetails() {
+            const modal = document.getElementById('order-details-modal');
+            if (modal) {
+                modal.remove();
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Mettre à jour le compteur de commandes masquées
+        function updateHiddenOrdersCount() {
+            const count = hiddenOrders.size;
+            const btn = document.getElementById('restore-orders-btn');
+            const countSpan = document.getElementById('hidden-orders-count');
+            
+            if (count > 0) {
+                btn.classList.remove('hidden');
+                countSpan.textContent = count;
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        // Masquer une commande
+        function hideOrder(orderId) {
+            hiddenOrders.add(orderId);
+            localStorage.setItem('hiddenOrders', JSON.stringify([...hiddenOrders]));
+            updateHiddenOrdersCount();
+
+            // Trouver et animer la carte de commande
+            const orderCard = document.querySelector(`.order-card button[data-id="${orderId}"]`).closest('.order-card');
+            orderCard.style.animation = 'fadeOut 0.3s ease-out';
+            
+            orderCard.addEventListener('animationend', () => {
+                orderCard.remove();
+                showNotification('info', 'Commande masquée', 'La commande a été masquée de l\'historique');
+            });
+
+            // Mettre à jour le compteur total de commandes
+            const ordersCountElement = document.getElementById('orders-count');
+            const currentCount = parseInt(ordersCountElement.textContent);
+            ordersCountElement.textContent = currentCount - 1;
+
+            // Afficher le message "aucune commande" si nécessaire
+            const ordersContainer = document.getElementById('orders-container');
+            if (ordersContainer.children.length === 1) { // Seulement le message "no-orders"
+                document.getElementById('no-orders-message').classList.remove('hidden');
+            }
+        }
+
+        // Restaurer toutes les commandes masquées
+        function restoreHiddenOrders() {
+            hiddenOrders.clear();
+            localStorage.removeItem('hiddenOrders');
+            updateHiddenOrdersCount();
+            loadUserOrders(auth.currentUser.uid);
+            showNotification('success', 'Commandes restaurées', 'Toutes les commandes ont été restaurées');
+        }
+
+        // Fonctions pour gérer les favoris
+        function loadFavorites() {
+            const user = auth.currentUser;
+            const favoritesContainer = document.getElementById('favorites-container');
+            const noFavoritesMessage = document.getElementById('no-favorites-message');
+
+            if (!user) return;
+
+            db.collection('users').doc(user.uid).collection('favorites')
+                .onSnapshot(snapshot => {
+                    const favorites = [];
+                    snapshot.forEach(doc => {
+                        favorites.push({ id: doc.id, ...doc.data() });
+                    });
+
+                    if (favorites.length === 0) {
+                        noFavoritesMessage.classList.remove('hidden');
+                        return;
+                    }
+
+                    noFavoritesMessage.classList.add('hidden');
+                    renderFavorites(favorites);
+                });
+        }
+
+        function renderFavorites(favorites) {
+            const container = document.getElementById('favorites-container');
+            container.innerHTML = ''; // Nettoyer le conteneur
+
+            favorites.forEach(product => {
+                const favoriteCard = document.createElement('div');
+                favoriteCard.className = 'bg-white rounded-lg shadow-sm border border-gray-200 p-4 flex items-center';
+                favoriteCard.innerHTML = `
+                    <img src="${product.image}" alt="${product.title}" class="w-20 h-20 object-contain rounded-lg">
+                    <div class="ml-4 flex-grow">
+                        <h3 class="font-medium text-gray-800">${product.title}</h3>
+                        <p class="text-gray-600">${product.brand || ''}</p>
+                        <p class="text-primary font-bold">${product.price.toLocaleString('fr-FR')} FCFA</p>
+                    </div>
+                    <div class="flex flex-col space-y-2">
+                        <button onclick="removeFavorite('${product.id}')" class="text-red-500 hover:text-red-600 transition-colors p-2">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <a href="produit.html?id=${product.id}" class="text-primary hover:text-secondary transition-colors p-2">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                `;
+                container.appendChild(favoriteCard);
+            });
+        }
+
+        // Fonction pour ajouter un produit aux favoris
+        async function addToFavorites(productId) {
+            const user = auth.currentUser;
+            if (!user) {
+                showNotification('error', 'Erreur', 'Vous devez être connecté pour ajouter aux favoris');
+                return;
+            }
+
+            try {
+                // Récupérer d'abord les informations du produit depuis Firestore
+                const productDoc = await db.collection('products').doc(productId).get();
+                
+                if (!productDoc.exists) {
+                    showNotification('error', 'Erreur', 'Produit non trouvé');
+                    return;
+                }
+
+                const product = {
+                    id: productDoc.id,
+                    ...productDoc.data(),
+                    addedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                // Vérifier si le produit est déjà dans les favoris
+                const favoriteRef = db.collection('users').doc(user.uid).collection('favorites').doc(productId);
+                const favoriteDoc = await favoriteRef.get();
+
+                if (favoriteDoc.exists) {
+                    showNotification('info', 'Info', 'Ce produit est déjà dans vos favoris');
+                    return;
+                }
+
+                // Ajouter aux favoris
+                await favoriteRef.set(product);
+                showNotification('success', 'Succès', 'Produit ajouté aux favoris');
+                
+                // Mettre à jour l'interface si nécessaire
+                const heartIcon = document.querySelector(`.favorite-btn[data-product-id="${productId}"] i`);
+                if (heartIcon) {
+                    heartIcon.className = 'fas fa-heart text-red-500';
+                }
+            } catch (error) {
+                console.error('Error adding favorite:', error);
+                showNotification('error', 'Erreur', 'Impossible d\'ajouter aux favoris');
+            }
+        }
+
+        // Fonction pour supprimer un produit des favoris
+        async function removeFavorite(productId) {
+            const user = auth.currentUser;
+            if (!user) {
+                showNotification('error', 'Erreur', 'Vous devez être connecté pour effectuer cette action');
+                return;
+            }
+
+            try {
+                await db.collection('users').doc(user.uid).collection('favorites').doc(productId).delete();
+                showNotification('success', 'Succès', 'Produit retiré des favoris');
+                
+                // Mettre à jour l'interface si nécessaire
+                const heartIcon = document.querySelector(`.favorite-btn[data-product-id="${productId}"] i`);
+                if (heartIcon) {
+                    heartIcon.className = 'far fa-heart text-gray-400';
+                }
+                
+                // Si on est sur la page des favoris, on peut aussi retirer la carte
+                const favoriteCard = document.querySelector(`[data-favorite-id="${productId}"]`);
+                if (favoriteCard) {
+                    favoriteCard.style.animation = 'fadeOut 0.3s ease-out';
+                    favoriteCard.addEventListener('animationend', () => {
+                        favoriteCard.remove();
+                        // Vérifier s'il reste des favoris
+                        const container = document.getElementById('favorites-container');
+                        if (container.children.length === 0) {
+                            document.getElementById('no-favorites-message').classList.remove('hidden');
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error removing favorite:', error);
+                showNotification('error', 'Erreur', 'Impossible de retirer des favoris');
+            }
+        }
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            // Charger les commandes masquées depuis localStorage
+            const savedHiddenOrders = localStorage.getItem('hiddenOrders');
+            if (savedHiddenOrders) {
+                hiddenOrders = new Set(JSON.parse(savedHiddenOrders));
+                updateHiddenOrdersCount();
+            }
+
+            auth.onAuthStateChanged(user => {
+                if (!user) {
+                    window.location.href = 'index.html';
+                } else {
+                    loadUserData();
+                    loadFavorites();
+                }
+            });
+
+            // Attacher les événements aux boutons de masquage
+            document.querySelectorAll('.hide-order-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const orderId = btn.getAttribute('data-id');
+                    hideOrder(orderId);
+                });
+            });
+
+            document.getElementById('edit-info-btn').addEventListener('click', toggleEditMode);
+            document.getElementById('cancel-edit-btn').addEventListener('click', toggleEditMode);
+            document.getElementById('save-info-btn').addEventListener('click', saveUserData);
+            document.getElementById('change-password-btn').addEventListener('click', changePassword);
+            document.getElementById('logout-btn').addEventListener('click', logoutUser);
+            document.getElementById('restore-orders-btn').addEventListener('click', restoreHiddenOrders);
+        });
+    </script>
+</body>
+</html>

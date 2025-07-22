@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paiement - RPJtechelectro</title>
+  <link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsGZkDW8VY8zrihG7x2qUHj6SZJeOTUvgsBw&s"
+    type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF7B00',
+                        secondary: '#FF9500',
+                        dark: '#1A1A1A',
+                        success: '#10B981',
+                        danger: '#EF4444'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    <style>
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #FF7B00;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .notification {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 100;
+            max-width: 350px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .notification-success {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+        }
+        .notification-error {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            color: white;
+        }
+        .notification-info {
+            background: linear-gradient(135deg, #3B82F6, #2563EB);
+            color: white;
+        }
+        .notification-content {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+        }
+        .checkout-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 2rem;
+            border: 1px solid #f3f4f6;
+        }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1A1A1A;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .form-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            display: block;
+            font-weight: 500;
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .form-input:focus {
+            border-color: #FF7B00;
+            box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.1);
+            outline: none;
+        }
+        .payment-option {
+            transition: all 0.2s ease;
+        }
+        .payment-option:hover {
+            transform: translateY(-2px);
+        }
+        .payment-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .payment-details.active {
+            max-height: 500px;
+            margin-top: 1rem;
+        }
+        .radio-custom {
+            display: none;
+        }
+        .radio-custom + label {
+            position: relative;
+            padding-left: 2rem;
+            cursor: pointer;
+        }
+        .radio-custom + label:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 50%;
+            background: white;
+        }
+        .radio-custom:checked + label:before {
+            border-color: #FF7B00;
+            background-color: #FF7B00;
+        }
+        .radio-custom:checked + label:after {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0.5rem;
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            background: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold text-primary">JH<span class="text-secondary">techelectro</span></a>
+            <div class="flex items-center space-x-6">
+                <a href="panier.html" class="flex items-center text-gray-600 hover:text-primary transition-colors">
+                    <i class="fas fa-shopping-cart mr-2"></i>
+                    <span class="hidden sm:inline">Panier</span>
+                </a>
+                <a href="compte.html" class="flex items-center text-gray-600 hover:text-primary transition-colors">
+                    <i class="fas fa-user mr-2"></i>
+                    <span class="hidden sm:inline">Compte</span>
+                </a>
+                <button id="logout-btn" class="flex items-center text-gray-600 hover:text-primary transition-colors">
+                    <i class="fas fa-sign-out-alt mr-2"></i>
+                    <span class="hidden sm:inline">Déconnexion</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Checkout Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Finalisation de votre commande</h1>
+                <p class="text-gray-600 mt-2">Veuillez vérifier vos articles et renseigner vos informations</p>
+            </div>
+            <div class="mt-4 md:mt-0">
+                <a href="panier.html" class="text-primary hover:text-secondary flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Retour au panier
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column - Shipping & Payment -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Shipping Information -->
+                <div class="checkout-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-truck mr-2 text-primary"></i>
+                        Informations de livraison
+                    </h2>
+                    <form id="shipping-form" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="full-name" class="form-label">Nom complet *</label>
+                                <input type="text" id="full-name" required class="form-input">
+                            </div>
+                            <div>
+                                <label for="phone" class="form-label">Téléphone *</label>
+                                <input type="tel" id="phone" required class="form-input">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="address" class="form-label">Adresse *</label>
+                            <input type="text" id="address" required class="form-input">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="city" class="form-label">Ville *</label>
+                                <input type="text" id="city" required class="form-input">
+                            </div>
+                            <div>
+                                <label for="country" class="form-label">Pays *</label>
+                                <input type="text" id="country" required class="form-input">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="checkout-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-credit-card mr-2 text-primary"></i>
+                        Méthode de paiement
+                    </h2>
+                    <div class="space-y-4">
+                        <!-- Mobile Money Option -->
+                        <div class="payment-option">
+                            <input type="radio" id="payment-mobile" name="payment-method" class="radio-custom" checked>
+                            <label for="payment-mobile" class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                <div class="mr-4">
+                                    <div class="h-6 w-6 rounded-full border border-gray-300 flex items-center justify-center">
+                                        <div class="h-3 w-3 rounded-full bg-primary"></div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center flex-1">
+                                    <i class="fas fa-mobile-alt text-xl text-primary mr-3"></i>
+                                    <div>
+                                        <h3 class="font-medium">Paiement mobile</h3>
+                                        <p class="text-sm text-gray-600">Orange Money, MTN Mobile Money</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-down text-gray-400 ml-2"></i>
+                            </label>
+                            <div id="mobile-details" class="payment-details active">
+                                <div class="p-4 bg-gray-50 rounded-lg mt-2">
+                                    <div class="mb-4">
+                                        <label class="form-label">Opérateur mobile *</label>
+                                        <select class="form-input">
+                                            <option value="">Sélectionnez un opérateur</option>
+                                            <option value="orange">Orange Money</option>
+                                            <option value="mtn">MTN Mobile Money</option>
+                                            <option value="moov">Moov Money</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label">Numéro de téléphone *</label>
+                                        <input type="tel" class="form-input" placeholder="Ex: 0778123456">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Credit Card Option -->
+                        <div class="payment-option">
+                            <input type="radio" id="payment-card" name="payment-method" class="radio-custom">
+                            <label for="payment-card" class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                <div class="mr-4">
+                                    <div class="h-6 w-6 rounded-full border border-gray-300 flex items-center justify-center">
+                                        <div class="h-3 w-3 rounded-full bg-white"></div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center flex-1">
+                                    <i class="far fa-credit-card text-xl text-primary mr-3"></i>
+                                    <div>
+                                        <h3 class="font-medium">Carte bancaire</h3>
+                                        <p class="text-sm text-gray-600">Visa, Mastercard, etc.</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-down text-gray-400 ml-2"></i>
+                            </label>
+                            <div id="card-details" class="payment-details">
+                                <div class="p-4 bg-gray-50 rounded-lg mt-2">
+                                    <div class="mb-4">
+                                        <label class="form-label">Numéro de carte *</label>
+                                        <input type="text" class="form-input" placeholder="1234 5678 9012 3456">
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4 mb-4">
+                                        <div>
+                                            <label class="form-label">Date d'expiration *</label>
+                                            <input type="text" class="form-input" placeholder="MM/AA">
+                                        </div>
+                                        <div>
+                                            <label class="form-label">CVV *</label>
+                                            <input type="text" class="form-input" placeholder="123">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="form-label">Nom sur la carte *</label>
+                                        <input type="text" class="form-input" placeholder="Nom comme sur la carte">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cash on Delivery Option -->
+                        <div class="payment-option">
+                            <input type="radio" id="payment-cash" name="payment-method" class="radio-custom">
+                            <label for="payment-cash" class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                <div class="mr-4">
+                                    <div class="h-6 w-6 rounded-full border border-gray-300 flex items-center justify-center">
+                                        <div class="h-3 w-3 rounded-full bg-white"></div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fas fa-money-bill-wave text-xl text-primary mr-3"></i>
+                                    <div>
+                                        <h3 class="font-medium">Paiement à la livraison</h3>
+                                        <p class="text-sm text-gray-600">Payez en espèces à la réception</p>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="checkout-card sticky top-24">
+                    <h2 class="section-title">
+                        <i class="fas fa-receipt mr-2 text-primary"></i>
+                        Récapitulatif
+                    </h2>
+                    
+                    <div id="order-items" class="divide-y divide-gray-200 mb-4 max-h-80 overflow-y-auto">
+                        <!-- Order items will be dynamically inserted here -->
+                    </div>
+                    
+                    <div class="space-y-3 pt-4 border-t border-gray-200">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Sous-total</span>
+                            <span id="subtotal" class="font-medium">0 FCFA</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Livraison</span>
+                            <span id="delivery-cost" class="font-medium">0 FCFA</span>
+                        </div>
+                        <div class="flex justify-between pt-4 border-t border-gray-200">
+                            <span class="font-bold">Total</span>
+                            <span id="order-total" class="text-xl font-bold text-primary">0 FCFA</span>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" form="shipping-form" id="place-order-btn" class="w-full mt-6 bg-primary text-white py-3 rounded-lg hover:bg-secondary transition-colors flex items-center justify-center">
+                        <span id="place-order-text">Confirmer la commande</span>
+                        <div id="place-order-spinner" class="loader hidden ml-2"></div>
+                    </button>
+                    
+                    <p class="text-xs text-gray-500 mt-4 text-center">
+                        <i class="fas fa-lock mr-1"></i>
+                        Paiement sécurisé - Vos données sont protégées
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="notification" class="notification hidden">
+        <div class="notification-content" id="notification-content">
+            <div id="notification-icon" class="notification-icon"></div>
+            <div class="notification-body">
+                <h5 id="notification-title" class="notification-title"></h5>
+                <p id="notification-message" class="text-sm"></p>
+            </div>
+            <button onclick="hideNotification()" class="notification-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoqUYqBgsdcJ79sr0bUlu2uKr7jnrSm8M",
+            authDomain: "rpjr-c20fc.firebaseapp.com",
+            projectId: "rpjr-c20fc",
+            storageBucket: "rpjr-c20fc.appspot.com",
+            messagingSenderId: "888201883329",
+            appId: "1:888201883329:web:88bd104a15cc4575db2e40",
+            measurementId: "G-ZQZQQBGHN4"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Toggle payment details
+        function setupPaymentOptions() {
+            const paymentOptions = document.querySelectorAll('input[name="payment-method"]');
+            
+            paymentOptions.forEach(option => {
+                option.addEventListener('change', function() {
+                    // Update radio button visuals
+                    document.querySelectorAll('input[name="payment-method"] + label div div').forEach(indicator => {
+                        indicator.classList.remove('bg-primary');
+                        indicator.classList.add('bg-white');
+                    });
+                    this.nextElementSibling.querySelector('div div').classList.add('bg-primary');
+                    this.nextElementSibling.querySelector('div div').classList.remove('bg-white');
+                    
+                    // Toggle details sections
+                    const detailsId = this.id.replace('payment-', '') + '-details';
+                    const allDetails = document.querySelectorAll('.payment-details');
+                    
+                    allDetails.forEach(detail => {
+                        detail.classList.remove('active');
+                    });
+                    
+                    if (this.id !== 'payment-cash') {
+                        document.getElementById(detailsId).classList.add('active');
+                    }
+                });
+            });
+        }
+
+        // Load order summary from localStorage
+        function loadOrderSummary() {
+            const orderItemsContainer = document.getElementById('order-items');
+            const orderTotal = document.getElementById('order-total');
+            const subtotalElem = document.getElementById('subtotal');
+            const deliveryElem = document.getElementById('delivery-cost');
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+            if (cart.length === 0) {
+                orderItemsContainer.innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="bg-orange-50 rounded-full p-4 inline-block mb-4">
+                            <i class="fas fa-shopping-cart text-2xl text-primary"></i>
+                        </div>
+                        <p class="text-gray-600 mb-2">Votre panier est vide.</p>
+                        <a href="principal.html" class="text-primary hover:text-secondary text-sm">
+                            <i class="fas fa-arrow-left mr-1"></i> Retour à l'accueil
+                        </a>
+                    </div>
+                `;
+                document.getElementById('place-order-btn').disabled = true;
+                return;
+            }
+
+            orderItemsContainer.innerHTML = '';
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+
+                const orderItem = document.createElement('div');
+                orderItem.className = 'flex items-center justify-between py-4';
+                orderItem.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <img src="${item.image}" alt="${item.title}" class="h-12 w-12 object-contain rounded border border-gray-200">
+                        <div>
+                            <h3 class="text-sm font-medium">${item.title}</h3>
+                            <p class="text-gray-600 text-xs">${item.price.toLocaleString('fr-FR')} FCFA x ${item.quantity}</p>
+                        </div>
+                    </div>
+                    <p class="font-medium text-sm">${itemTotal.toLocaleString('fr-FR')} FCFA</p>
+                `;
+                orderItemsContainer.appendChild(orderItem);
+            });
+
+            // Calculate delivery cost (free for orders over 50,000 FCFA)
+            const deliveryCost = subtotal > 50000 ? 0 : 5000;
+            
+            subtotalElem.textContent = subtotal.toLocaleString('fr-FR') + ' FCFA';
+            deliveryElem.textContent = deliveryCost.toLocaleString('fr-FR') + ' FCFA';
+            orderTotal.textContent = (subtotal + deliveryCost).toLocaleString('fr-FR') + ' FCFA';
+        }
+
+        // Place order
+        function placeOrder(event) {
+            event.preventDefault();
+            const user = auth.currentUser;
+            if (!user) {
+                showNotification('error', 'Connexion requise', 'Veuillez vous connecter pour passer la commande');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+                return;
+            }
+
+            const placeOrderBtn = document.getElementById('place-order-btn');
+            const originalText = document.getElementById('place-order-text').textContent;
+            document.getElementById('place-order-spinner').classList.remove('hidden');
+            document.getElementById('place-order-text').textContent = 'Traitement...';
+            placeOrderBtn.disabled = true;
+
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart.length === 0) {
+                showNotification('error', 'Erreur', 'Votre panier est vide');
+                document.getElementById('place-order-spinner').classList.add('hidden');
+                document.getElementById('place-order-text').textContent = originalText;
+                placeOrderBtn.disabled = false;
+                return;
+            }
+
+            const shippingInfo = {
+                fullName: document.getElementById('full-name').value,
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                country: document.getElementById('country').value,
+                phone: document.getElementById('phone').value
+            };
+
+            const paymentMethod = document.querySelector('input[name="payment-method"]:checked').id.replace('payment-', '');
+            const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            
+            const orderData = {
+                userId: user.uid,
+                items: cart,
+                total: total,
+                status: 'pending',
+                paymentMethod: paymentMethod,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                ...shippingInfo
+            };
+
+            // Gestion spécifique du paiement à la livraison
+            if (paymentMethod === 'cash') {
+                orderData.paymentStatus = 'à payer à la livraison';
+                
+                db.collection('orders').add(orderData)
+                    .then(docRef => {
+                        showNotification('success', 'Commande confirmée', 
+                            'Votre commande a été enregistrée. Vous paierez à la livraison.');
+                        
+                        localStorage.removeItem('cart'); // Vider le panier
+                        
+                        // Redirection vers la page de compte après 3 secondes
+                        setTimeout(() => {
+                            window.location.href = 'compte.html';
+                        }, 3000);
+                    })
+                    .catch(error => {
+                        console.error('Error placing order:', error);
+                        showNotification('error', 'Erreur', 'Impossible de passer la commande');
+                        document.getElementById('place-order-spinner').classList.add('hidden');
+                        document.getElementById('place-order-text').textContent = originalText;
+                        placeOrderBtn.disabled = false;
+                    });
+                return;
+            }
+
+            // Gestion des autres méthodes de paiement
+            if (paymentMethod === 'mobile') {
+                const operator = document.querySelector('#mobile-details select').value;
+                const phoneNumber = document.querySelector('#mobile-details input[type="tel"]').value;
+                
+                if (!operator || !phoneNumber) {
+                    showNotification('error', 'Erreur', 'Veuillez renseigner tous les détails de paiement mobile');
+                    document.getElementById('place-order-spinner').classList.add('hidden');
+                    document.getElementById('place-order-text').textContent = originalText;
+                    placeOrderBtn.disabled = false;
+                    return;
+                }
+                
+                orderData.paymentDetails = {
+                    operator: operator,
+                    phoneNumber: phoneNumber
+                };
+                orderData.paymentStatus = 'en attente de paiement';
+            } 
+            else if (paymentMethod === 'card') {
+                const cardNumber = document.querySelector('#card-details input[placeholder="1234 5678 9012 3456"]').value;
+                const expiryDate = document.querySelector('#card-details input[placeholder="MM/AA"]').value;
+                const cvv = document.querySelector('#card-details input[placeholder="123"]').value;
+                const cardName = document.querySelector('#card-details input[placeholder="Nom comme sur la carte"]').value;
+                
+                if (!cardNumber || !expiryDate || !cvv || !cardName) {
+                    showNotification('error', 'Erreur', 'Veuillez renseigner tous les détails de la carte');
+                    document.getElementById('place-order-spinner').classList.add('hidden');
+                    document.getElementById('place-order-text').textContent = originalText;
+                    placeOrderBtn.disabled = false;
+                    return;
+                }
+                
+                orderData.paymentDetails = {
+                    cardNumber: cardNumber,
+                    expiryDate: expiryDate,
+                    cvv: cvv,
+                    cardName: cardName
+                };
+                orderData.paymentStatus = 'payé';
+            }
+
+            // Enregistrement de la commande pour les méthodes autres que cash
+            db.collection('orders').add(orderData)
+                .then(docRef => {
+                    let message = 'Votre commande a été enregistrée avec succès';
+                    if (paymentMethod === 'mobile') {
+                        message = 'Votre commande est confirmée. Veuillez effectuer le paiement mobile.';
+                    }
+                    
+                    showNotification('success', 'Commande confirmée', message);
+                    localStorage.removeItem('cart'); // Vider le panier
+                    
+                    // Redirection vers la page de compte après 3 secondes
+                    setTimeout(() => {
+                        window.location.href = 'compte.html';
+                    }, 3000);
+                })
+                .catch(error => {
+                    console.error('Error placing order:', error);
+                    showNotification('error', 'Erreur', 'Impossible de passer la commande');
+                    document.getElementById('place-order-spinner').classList.add('hidden');
+                    document.getElementById('place-order-text').textContent = originalText;
+                    placeOrderBtn.disabled = false;
+                });
+        }
+
+        // Show notification
+        function showNotification(type, title, message) {
+            const notification = document.getElementById('notification');
+            const content = document.getElementById('notification-content');
+            const icon = document.getElementById('notification-icon');
+            const titleElem = document.getElementById('notification-title');
+            const messageElem = document.getElementById('notification-message');
+
+            // Set notification style based on type
+            content.className = 'notification-content';
+            if (type === 'success') {
+                content.classList.add('notification-success');
+                icon.innerHTML = '<i class="fas fa-check-circle"></i>';
+            } else if (type === 'error') {
+                content.classList.add('notification-error');
+                icon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+            } else {
+                content.classList.add('notification-info');
+                icon.innerHTML = '<i class="fas fa-info-circle"></i>';
+            }
+
+            titleElem.textContent = title;
+            messageElem.textContent = message;
+            notification.classList.remove('hidden');
+
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 5000);
+        }
+
+        function hideNotification() {
+            document.getElementById('notification').classList.add('hidden');
+        }
+
+        // Logout function
+        function logoutUser() {
+            const logoutBtn = document.getElementById('logout-btn');
+            const originalContent = logoutBtn.innerHTML;
+            
+            logoutBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Déconnexion...';
+            logoutBtn.disabled = true;
+
+            auth.signOut()
+                .then(() => {
+                    window.location.href = 'index.html';
+                })
+                .catch((error) => {
+                    console.error("Erreur de déconnexion:", error);
+                    showNotification('error', 'Erreur', 'La déconnexion a échoué');
+                    logoutBtn.innerHTML = originalContent;
+                    logoutBtn.disabled = false;
+                });
+        }
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            setupPaymentOptions();
+            loadOrderSummary();
+            
+            auth.onAuthStateChanged(user => {
+                if (!user) {
+                    localStorage.setItem('redirectAfterLogin', 'paiement.html');
+                    window.location.href = 'auth.html';
+                } else {
+                    // Pre-fill shipping form with user data if available
+                    db.collection('users').doc(user.uid).get()
+                        .then(doc => {
+                            if (doc.exists) {
+                                const userData = doc.data();
+                                document.getElementById('full-name').value = `${userData.firstName || ''} ${userData.lastName || ''}`.trim();
+                                document.getElementById('phone').value = userData.phone || '';
+                            }
+                        });
+                }
+            });
+
+            document.getElementById('shipping-form').addEventListener('submit', placeOrder);
+            document.getElementById('logout-btn').addEventListener('click', logoutUser);
+        });
+    </script>
+</body>
+</html>
